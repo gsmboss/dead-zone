@@ -6,7 +6,7 @@ extends Resource
 
 ## Адрес проекта Supabase, например https://abcdefgh.supabase.co
 @export var supabase_url: String = ""
-## Project Settings → API → anon public
+## Project Settings → API Keys → Publishable key (sb_publishable_…) или legacy anon public
 @export var anon_key: String = ""
 ## Префикс каналов комнат в Realtime
 @export var room_prefix: String = "dz-room-"

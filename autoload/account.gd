@@ -349,9 +349,12 @@ func _call(method: HTTPClient.Method, path: String, body: Variant, auth: bool,
 	var http := HTTPRequest.new()
 	http.timeout = REQUEST_TIMEOUT
 	add_child(http)
-	var bearer: String = _access_token if auth and not _access_token.is_empty() else config.anon_key
-	var headers := PackedStringArray(["apikey: " + config.anon_key, "Authorization: Bearer " + bearer,
+	# Ключ (publishable или legacy anon) — в apikey; Authorization — только токен вошедшего игрока
+	# (новые ключи sb_publishable_ в Authorization сервер не принимает)
+	var headers := PackedStringArray(["apikey: " + config.anon_key,
 		"Content-Type: application/json", "Accept: application/json"])
+	if auth and not _access_token.is_empty():
+		headers.append("Authorization: Bearer " + _access_token)
 	headers.append_array(extra_headers)
 	var text: String = "" if body == null else JSON.stringify(body)
 	var err: Error = http.request(config.get_base_url() + path, headers, method, text)

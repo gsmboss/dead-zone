@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_cfg")
 supabase_url = "https://fduppucejpukrkknpzjz.supabase.co"
-anon_key = ""
+anon_key = "sb_publishable_4PRgYw8H6sGZpJ-zKqyesA_9iisMiZz"
