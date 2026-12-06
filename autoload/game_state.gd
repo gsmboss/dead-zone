@@ -1346,7 +1346,7 @@ func start_mission(mission: MissionData) -> void:
 		push_error("GameState: не найдена сцена уровня %s" % mission.level_scene)
 		return
 	selected_mission = mission
-	get_tree().change_scene_to_file(mission.level_scene)
+	SceneFader.change_to_file(get_tree(), mission.level_scene)
 
 
 # ---------- Набег на убежище ----------

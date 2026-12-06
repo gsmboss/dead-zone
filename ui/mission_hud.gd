@@ -32,6 +32,9 @@ var _boss: Zombie
 # Реклама: x2 монеты на экране итогов, воскрешение после смерти
 var _double_button: Button
 var _earned_coins: int = 0
+## Опыт на старте миссии — в итогах полоска заполняется от него
+var _xp_at_start: int = 0
+var _xp_bar: XpBar
 var _revive_panel: PanelContainer
 var _revive_timer: Label
 
@@ -39,6 +42,7 @@ var _revive_timer: Label
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_xp_at_start = GameState.xp
 	_build_ui()
 	_connect_manager.call_deferred()
 
@@ -104,6 +108,9 @@ func _build_ui() -> void:
 	_result_stats = _make_label(box, 26)
 	_result_coins = _make_label(box, 34)
 	_result_coins.modulate = Color(1.0, 0.85, 0.3)
+	_xp_bar = XpBar.new()
+	_xp_bar.size_flags_horizontal = SIZE_SHRINK_CENTER
+	box.add_child(_xp_bar)
 
 	_double_button = _make_button("x2 МОНЕТЫ  ▶ РЕКЛАМА")
 	_double_button.modulate = Color(1.0, 0.9, 0.45)
@@ -322,6 +329,10 @@ func _show_result(won: bool, stats: Dictionary) -> void:
 	_result_tween.set_parallel(false)
 	_result_tween.tween_method(_set_coins_text.bind(int(stats.get("total_coins", 0))),
 		0.0, float(stats.get("coins", 0)), COINS_COUNT_TIME)
+	# Опыт: победа засчитывается в том же кадре — заполняем полоску на следующем
+	_xp_bar.visible = not Net.in_match
+	_xp_bar.play(_xp_at_start, _xp_at_start)
+	(func() -> void: _xp_bar.play(_xp_at_start, GameState.xp)).call_deferred()
 
 
 func _set_coins_text(value: float, total: int) -> void:
@@ -330,8 +341,8 @@ func _set_coins_text(value: float, total: int) -> void:
 
 ## После миссии — межстраничная реклама (если пора), затем переход
 func _on_restart_pressed() -> void:
-	Ads.after_mission(func() -> void: get_tree().reload_current_scene())
+	Ads.after_mission(func() -> void: SceneFader.reload(get_tree()))
 
 
 func _on_hub_pressed() -> void:
-	Ads.after_mission(func() -> void: get_tree().change_scene_to_file(HUB_SCENE))
+	Ads.after_mission(func() -> void: SceneFader.change_to_file(get_tree(), HUB_SCENE))

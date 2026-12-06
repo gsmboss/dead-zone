@@ -277,19 +277,19 @@ func _on_window_closed() -> void:
 
 func _restart() -> void:
 	get_tree().paused = false
-	get_tree().reload_current_scene()
+	SceneFader.reload(get_tree())
 
 
 func _go_to_hub() -> void:
 	get_tree().paused = false
 	if Net.in_match:
 		Net.leave()  # выход из матча по сети
-		get_tree().change_scene_to_file(HUB_SCENE)
+		SceneFader.change_to_file(get_tree(), HUB_SCENE)
 		return
 	var manager := get_tree().get_first_node_in_group(&"mission_manager") as MissionManager
 	if manager != null:
 		manager.leave_mission()  # монеты за убитых сохраняются
-	get_tree().change_scene_to_file(HUB_SCENE)
+	SceneFader.change_to_file(get_tree(), HUB_SCENE)
 
 
 func _is_player_dead() -> bool:
