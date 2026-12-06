@@ -2095,6 +2095,9 @@ msgstr "MAGAZINE"
 msgid "МАКС"
 msgstr "MAX"
 
+msgid "МАКСИМУМ"
+msgstr "MAXIMUM"
+
 msgid "МАЛО МОНЕТ"
 msgstr "NOT ENOUGH COINS"
 
@@ -2643,6 +2646,9 @@ msgstr "TUTORIAL  %d / %d"
 
 msgid "ОБЫСК %d%%"
 msgstr "SEARCHING %d%%"
+
+msgid "ОБЫЧНАЯ"
+msgstr "NORMAL"
 
 msgid "ОГНЕМЁТ"
 msgstr "FLAMETHROWER"
@@ -3342,6 +3348,9 @@ msgstr "EXPAND TO \"%s\""
 
 msgid "РАЦИЯ. ПЕРЕХВАТ"
 msgstr "RADIO. INTERCEPT"
+
+msgid "РЕАЛИСТИЧНАЯ ГРАФИКА"
+msgstr "REALISTIC GRAPHICS"
 
 msgid "РЕВУН"
 msgstr "HOWLER"
@@ -4164,6 +4173,9 @@ msgstr "DEAD ZONE\nCHRONICLES"
 
 msgid "ХРОНИКИ МЁРТВОЙ ЗОНЫ"
 msgstr "DEAD ZONE CHRONICLES"
+
+msgid "ЦВЕТ КАДРА, ВИНЬЕТКА, ФАКТУРА СТЕН И ЗЕМЛИ, СВЕЧЕНИЕ. ФАКТУРА МЕНЯЕТСЯ СО СЛЕДУЮЩЕЙ МИССИИ"
+msgstr "COLOR GRADING, VIGNETTE, WALL AND GROUND TEXTURE, GLOW. TEXTURE CHANGES FROM THE NEXT MISSION"
 
 msgid "ЦВЕТ ПРИЦЕЛА"
 msgstr "CROSSHAIR COLOR"

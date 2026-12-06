@@ -185,6 +185,9 @@ func _build_graphics() -> void:
 	for limit: int in Settings.FPS_LIMITS:
 		fps_values.append(limit)
 	_choice("ОГРАНИЧЕНИЕ FPS (МЕНЬШЕ — ТЕЛЕФОН МЕНЬШЕ ГРЕЕТСЯ)", &"fps_limit", Settings.FPS_LIMIT_NAMES, fps_values)
+	_choice("РЕАЛИСТИЧНАЯ ГРАФИКА", &"realism", Realism.LEVEL_NAMES)
+	UIKit.label("ЦВЕТ КАДРА, ВИНЬЕТКА, ФАКТУРА СТЕН И ЗЕМЛИ, СВЕЧЕНИЕ. ФАКТУРА МЕНЯЕТСЯ СО СЛЕДУЮЩЕЙ МИССИИ",
+		20, content).modulate = UIKit.DIM
 	_toggle("ТЕНИ", &"shadows")
 	_toggle("СГЛАЖИВАНИЕ КРАЁВ", &"msaa")
 	_slider("РАЗРЕШЕНИЕ 3D (НИЖЕ — БЫСТРЕЕ)", &"render_scale", 0.5, 1.0, 0.05, _percent)

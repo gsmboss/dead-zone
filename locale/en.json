@@ -1463,5 +1463,9 @@
  "УР. %d • ЗАЯВКА ОТПРАВЛЕНА": "LVL %d • REQUEST SENT",
  "УР. %d • ХОЧЕТ ДРУЖИТЬ": "LVL %d • WANTS TO BE FRIENDS",
  "УРОВЕНЬ %d": "LEVEL %d",
- "ЭТО ТЫ :)": "THAT'S YOU :)"
+ "ЭТО ТЫ :)": "THAT'S YOU :)",
+ "МАКСИМУМ": "MAXIMUM",
+ "ОБЫЧНАЯ": "NORMAL",
+ "РЕАЛИСТИЧНАЯ ГРАФИКА": "REALISTIC GRAPHICS",
+ "ЦВЕТ КАДРА, ВИНЬЕТКА, ФАКТУРА СТЕН И ЗЕМЛИ, СВЕЧЕНИЕ. ФАКТУРА МЕНЯЕТСЯ СО СЛЕДУЮЩЕЙ МИССИИ": "COLOR GRADING, VIGNETTE, WALL AND GROUND TEXTURE, GLOW. TEXTURE CHANGES FROM THE NEXT MISSION"
 }

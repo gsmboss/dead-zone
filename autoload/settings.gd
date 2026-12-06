@@ -26,11 +26,12 @@ const GYRO_RATES: PackedInt32Array = [30, 60, 90, 120]
 ## AUTO — по железу телефона и само понижается, если FPS долго ниже цели; CUSTOM — свои значения
 enum Quality { AUTO, LOW, MEDIUM, HIGH, CUSTOM }
 const QUALITY_NAMES: PackedStringArray = ["АВТО", "НИЗКОЕ", "СРЕДНЕЕ", "ВЫСОКОЕ", "СВОЁ"]
-## Пресеты: [тени, разрешение 3D, сглаживание MSAA, порог LOD (больше — проще дальние модели)]
+## Пресеты: [тени, разрешение 3D, сглаживание MSAA, порог LOD (больше — проще дальние модели),
+## графика «реализм» Realism.Level]
 const QUALITY_PRESETS: Dictionary = {
-	Quality.LOW: [false, 0.6, false, 4.0],
-	Quality.MEDIUM: [true, 0.8, false, 2.0],
-	Quality.HIGH: [true, 1.0, true, 1.0],
+	Quality.LOW: [false, 0.6, false, 4.0, 0],
+	Quality.MEDIUM: [true, 0.8, false, 2.0, 1],
+	Quality.HIGH: [true, 1.0, true, 1.0, 2],
 }
 ## Ограничение FPS (0 — без ограничения)
 const FPS_LIMITS: PackedInt32Array = [30, 45, 60, 90, 120, 0]
@@ -52,6 +53,7 @@ const DEFAULTS: Dictionary = {
 	"torch_auto": true, "headshot_slowmo": true, "voice_cutscenes": true, "voice_camp": true, "voice_volume": 0.8,
 	"button_icons": true, "language": 0, "notifications": true, "cloud_backup": true, "crash_reports": true,
 	"graphics_quality": 0, "auto_tier": -1, "fps_limit": 60, "msaa": false, "lod_threshold": 1.0,
+	"realism": 1,
 }
 
 ## Поворот в градусах за свайп на всю высоту экрана
@@ -74,6 +76,8 @@ var fps_limit: int = 60
 var msaa: bool = false
 ## Порог упрощения дальних моделей (LOD)
 var lod_threshold: float = 1.0
+## Графика «реализм»: пост-обработка, поверхности, свечение (Realism.Level)
+var realism: int = 1
 ## Сила тряски камеры 0..1
 var camera_shake: float = 1.0
 ## Показывать кат-сцены (вступление, интро миссий, появление босса)
@@ -148,10 +152,14 @@ var _low_fps_time: float = 0.0
 var _fps_layer: CanvasLayer
 var _fps_label: Label
 var _fps_timer: float = 0.0
+var _realism: Realism
 
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
+	_realism = Realism.new()
+	_realism.name = "Realism"
+	add_child(_realism)
 	load_settings()
 	if graphics_quality == Quality.AUTO:
 		_apply_quality_preset()  # первый запуск: ступень по железу
@@ -180,7 +188,7 @@ func set_value(key: StringName, value: Variant, save: bool = true) -> void:
 	set(key, value)
 	if key == &"graphics_quality":
 		_apply_quality_preset()
-	elif key in [&"shadows", &"render_scale", &"msaa"]:
+	elif key in [&"shadows", &"render_scale", &"msaa", &"realism"]:
 		graphics_quality = Quality.CUSTOM  # ручная правка — своё качество
 	_clamp_values()
 	apply()
@@ -199,6 +207,7 @@ func apply() -> void:
 	get_viewport().msaa_3d = Viewport.MSAA_2X if msaa else Viewport.MSAA_DISABLED
 	get_viewport().mesh_lod_threshold = lod_threshold
 	Engine.max_fps = fps_limit
+	_realism.configure(realism, render_scale)
 	_fps_layer.visible = show_fps
 	var scene: Node = get_tree().current_scene
 	if scene != null:
@@ -258,6 +267,7 @@ func _clamp_values() -> void:
 	crosshair_scale = clampf(crosshair_scale, 0.5, 2.0)
 	crosshair_color = clampi(crosshair_color, 0, CROSSHAIR_COLORS.size() - 1)
 	gyro_mode = clampi(gyro_mode, 0, GYRO_MODE_NAMES.size() - 1)
+	realism = clampi(realism, Realism.Level.OFF, Realism.Level.MAX)
 	camera_mode = clampi(camera_mode, 0, CAMERA_MODE_NAMES.size() - 1)
 	camera_distance = clampf(camera_distance, 1.5, 4.5)
 	gyro_sensitivity_x = clampf(gyro_sensitivity_x, 0.1, 4.0)
@@ -345,6 +355,7 @@ func _apply_quality_preset() -> void:
 	render_scale = preset[1]
 	msaa = preset[2]
 	lod_threshold = preset[3]
+	realism = int(preset[4]) if preset.size() > 4 else Realism.Level.NORMAL
 
 
 ## Текущая ступень детализации (LOW/MEDIUM/HIGH): для АВТО — по железу, для СВОЁ — средняя.
@@ -423,6 +434,7 @@ func set_layout(layout: Dictionary, right_joystick: bool) -> void:
 func _on_node_added(node: Node) -> void:
 	if node is DirectionalLight3D:
 		_apply_light(node as DirectionalLight3D)
+	_realism.on_node_added(node)
 
 
 func _apply_light(light: DirectionalLight3D) -> void:
