@@ -23,3 +23,6 @@ export_presets_old.cfg
 # Голоса Piper для tools/voice/build_voice.py (скачиваются сами)
 tools/voice/models/
 .venv-voice/
+
+# WebRTC (addons/webrtc): в git только macOS и Android arm64; Linux — для проверок в облаке
+/addons/webrtc/lib/*.linux.*
