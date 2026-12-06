@@ -4,6 +4,8 @@ extends Node
 ## игр, подключаются по найденному адресу, к точке доступа (шлюз x.x.x.1) или по IP вручную.
 ## Лобби: игроки, режим, карта; хост жмёт СТАРТ — все загружают уровень, где матч ведёт
 ## MatchManager. Все RPC — здесь (путь /root/Net одинаков у всех), матчу они передаются дальше.
+## Онлайн (по интернету): комната по коду — OnlineRoom (WebRTC, знакомство через Supabase Realtime),
+## нужен вход в Account. Хост — тоже peer 1, остальное — как по Wi-Fi.
 
 signal lobby_changed
 signal hosts_changed
@@ -29,12 +31,14 @@ const PORT: int = 24680
 const DISCOVERY_PORT: int = 24681
 const MAX_PLAYERS: int = 4
 ## Версия протокола: разные версии игры не соединяются
-const PROTOCOL: int = 6
+const PROTOCOL: int = 7
 const DISCOVERY_TAG: String = "DEADZONE"
 const ANNOUNCE_INTERVAL: float = 1.0
 ## Игра пропадает из списка, если о ней не слышно столько секунд
 const HOST_TIMEOUT: float = 4.0
 const CONNECT_TIMEOUT: float = 6.0
+## Онлайн: найти комнату и пробиться напрямую (STUN/TURN) дольше, чем в своей сети
+const ONLINE_CONNECT_TIMEOUT: float = 30.0
 ## Сколько ENet ждёт ответа соседа, мс: телефон на загрузке карты молчит несколько секунд,
 ## по умолчанию (~5 с) соединение рвалось прямо на старте матча
 const PEER_TIMEOUT_MIN: int = 30000
@@ -54,7 +58,11 @@ var match_manager: Node
 ## Старт матча пришёл раньше, чем загрузился уровень (MatchManager заберёт при появлении); <0 — нет
 var pending_go: float = -1.0
 
-var _peer: ENetMultiplayerPeer
+var _peer: MultiplayerPeer
+## Онлайн-комната (null — игра по Wi-Fi)
+var _room: OnlineRoom
+## Код онлайн-комнаты (пусто — игра по Wi-Fi)
+var room_code: String = ""
 var _announcer: PacketPeerUDP
 var _listener: PacketPeerUDP
 var _announce_timer: float = 0.0
@@ -81,6 +89,11 @@ func _ready() -> void:
 
 func is_online() -> bool:
 	return _peer != null and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+## Игра по интернету (комната по коду), а не по Wi-Fi
+func is_online_room() -> bool:
+	return _room != null
 
 
 func is_host() -> bool:
@@ -170,8 +183,107 @@ func join_hotspot() -> void:
 	status_changed.emit("НЕТ СЕТИ: ПОДКЛЮЧИСЬ К ТОЧКЕ ДОСТУПА ДРУГА")
 
 
+# ---------- Онлайн (по интернету) ----------
+
+## Почему онлайн сейчас недоступен (пусто — можно)
+func get_online_problem() -> String:
+	if not Account.is_configured():
+		return "ОНЛАЙН НЕ НАСТРОЕН"
+	if not OnlineRoom.is_supported():
+		return "НЕТ ПЛАГИНА WEBRTC"
+	if not Account.is_signed_in():
+		return "СНАЧАЛА ВОЙДИ ПО ПОЧТЕ"
+	return ""
+
+
+## Создать комнату: код показывается в лобби, друзья вводят его
+func host_online() -> void:
+	var problem: String = get_online_problem()
+	if not problem.is_empty():
+		status_changed.emit(UIKit.t(problem))
+		return
+	status_changed.emit("СОЗДАЁМ КОМНАТУ…")
+	if not await Account.ensure_session():
+		status_changed.emit("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")
+		return
+	leave()
+	var room: OnlineRoom = _make_room()
+	var err: Error = room.open_as_host(OnlineRoom.make_code(), Account.config, Account.get_access_token())
+	if err != OK:
+		status_changed.emit(UIKit.t("НЕ УДАЛОСЬ СОЗДАТЬ ИГРУ (%s)") % error_string(err))
+		leave()
+		return
+	_peer = room.peer
+	multiplayer.multiplayer_peer = _peer
+	room_code = room.code
+	players.clear()
+	players[1] = _my_info()
+	players[1]["team"] = 0
+	lobby_changed.emit()
+
+
+## Войти в комнату по коду
+func join_online(code: String) -> void:
+	code = OnlineRoom.normalize_code(code)
+	if code.length() != OnlineRoom.CODE_LENGTH:
+		status_changed.emit(UIKit.t("КОД КОМНАТЫ — %d СИМВОЛОВ") % OnlineRoom.CODE_LENGTH)
+		return
+	var problem: String = get_online_problem()
+	if not problem.is_empty():
+		status_changed.emit(UIKit.t(problem))
+		return
+	status_changed.emit(UIKit.t("ИЩЕМ КОМНАТУ %s…") % code)
+	if not await Account.ensure_session():
+		status_changed.emit("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")
+		return
+	leave()
+	var room: OnlineRoom = _make_room()
+	var err: Error = room.open_as_client(code, Account.config, Account.get_access_token())
+	if err != OK:
+		status_changed.emit(UIKit.t("ОШИБКА ПОДКЛЮЧЕНИЯ (%s)") % error_string(err))
+		leave()
+		return
+	_peer = room.peer
+	multiplayer.multiplayer_peer = _peer
+	room_code = code
+	_host_address = UIKit.t("КОМНАТЕ %s") % code
+	_connect_left = ONLINE_CONNECT_TIMEOUT
+
+
+func _make_room() -> OnlineRoom:
+	_room = OnlineRoom.new()
+	_room.name = "OnlineRoom"
+	_room.max_players = MAX_PLAYERS
+	_room.protocol = PROTOCOL
+	add_child(_room)
+	_room.status.connect(func(text: String) -> void: status_changed.emit(text))
+	_room.failed.connect(_on_room_failed)
+	return _room
+
+
+func _on_room_failed(reason: String) -> void:
+	if _room == null:
+		return
+	var was_in_match: bool = in_match
+	var was_host: bool = is_host()
+	# Хост без канала знакомства играет дальше, просто новые игроки не войдут
+	if was_host and players.size() > 1:
+		status_changed.emit(reason)
+		return
+	leave()
+	status_changed.emit(reason)
+	if was_in_match:
+		disconnected.emit(reason)
+		return_to_lobby()
+
+
 func leave() -> void:
 	_stop_announcer()
+	if _room != null:
+		_room.close()
+		_room.queue_free()
+		_room = null
+	room_code = ""
 	if _peer != null:
 		_peer.close()
 	_peer = null
@@ -256,12 +368,17 @@ func _stop_announcer() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _room != null:
+		_room.accepting = not in_match
 	if not _loading_path.is_empty():
 		_poll_map_loading()
 	if _connect_left > 0.0:
 		_connect_left -= delta
 		if _connect_left <= 0.0 and not is_online():
-			status_changed.emit("ХОСТ НЕ ОТВЕЧАЕТ — ПРОВЕРЬ IP И ЧТО ВЫ В ОДНОЙ СЕТИ")
+			if _room != null:
+				status_changed.emit("НЕ УДАЛОСЬ СОЕДИНИТЬСЯ НАПРЯМУЮ — ПОПРОБУЙ ДРУГУЮ СЕТЬ (WI-FI)")
+			else:
+				status_changed.emit("ХОСТ НЕ ОТВЕЧАЕТ — ПРОВЕРЬ IP И ЧТО ВЫ В ОДНОЙ СЕТИ")
 			leave()
 	if _announcer != null and not in_match:
 		_announce_timer -= delta
@@ -319,6 +436,8 @@ func _on_peer_connected(peer_id: int) -> void:
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
+	if _room != null and is_host():
+		_room.forget(peer_id)
 	if players.has(peer_id):
 		players.erase(peer_id)
 		if is_host():
@@ -333,10 +452,12 @@ func _on_peer_disconnected(peer_id: int) -> void:
 
 func _on_connected_to_server() -> void:
 	_connect_left = 0.0
+	if _room != null:
+		_room.on_connected()
 	_extend_timeout(1)
 	status_changed.emit(UIKit.t("ПОДКЛЮЧЕНО К %s") % _host_address)
 	var info: Dictionary = _my_info()
-	_rpc_register.rpc_id(1, PROTOCOL, info["name"], info["skin"], info["car"])
+	_rpc_register.rpc_id(1, PROTOCOL, info["name"], info["skin"], info["car"], int(info["pid"]))
 
 
 func _on_connection_failed() -> void:
@@ -353,9 +474,10 @@ func _on_server_disconnected() -> void:
 
 
 func _extend_timeout(peer_id: int) -> void:
-	if _peer == null:
-		return
-	var packet_peer: ENetPacketPeer = _peer.get_peer(peer_id)
+	var enet := _peer as ENetMultiplayerPeer
+	if enet == null:
+		return  # у WebRTC свои таймауты
+	var packet_peer: ENetPacketPeer = enet.get_peer(peer_id)
 	if packet_peer != null:
 		packet_peer.set_timeout(0, PEER_TIMEOUT_MIN, PEER_TIMEOUT_MAX)
 
@@ -363,10 +485,14 @@ func _extend_timeout(peer_id: int) -> void:
 func _my_info() -> Dictionary:
 	var skin: PlayerSkin = GameState.get_selected_skin()
 	var player_name: String = Settings.player_name.strip_edges()
+	# Онлайн — ник аккаунта (по Wi-Fi — имя из лобби)
+	if _room != null and Account.is_signed_in():
+		player_name = Account.nickname
 	if player_name.is_empty():
 		player_name = "ВЫЖИВШИЙ"
 	return {"name": player_name.substr(0, 16), "skin": skin.id if skin != null else "", "team": 0,
-		"loaded": false, "car": GameState.get_car_net_info()}
+		"loaded": false, "car": GameState.get_car_net_info(),
+		"pid": Account.player_id if _room != null and Account.is_signed_in() else 0}
 
 
 ## Команды: по очереди 0, 1, 0, 1 (1×1, 2×1, 2×2)
@@ -387,7 +513,7 @@ static func _is_private_ipv4(address: String) -> bool:
 # ---------- RPC: лобби ----------
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_register(protocol: int, player_name: String, skin_id: String, car_info: String) -> void:
+func _rpc_register(protocol: int, player_name: String, skin_id: String, car_info: String, player_id: int) -> void:
 	if not is_host():
 		return
 	var sender: int = multiplayer.get_remote_sender_id()
@@ -398,7 +524,7 @@ func _rpc_register(protocol: int, player_name: String, skin_id: String, car_info
 		_rpc_rejected.rpc_id(sender, "ЛОББИ ЗАПОЛНЕНО")
 		return
 	players[sender] = {"name": player_name.substr(0, 16), "skin": skin_id, "team": 0, "loaded": false,
-		"car": car_info.substr(0, 64)}
+		"car": car_info.substr(0, 64), "pid": maxi(0, player_id)}
 	_assign_teams()
 	_rpc_lobby.rpc(players, mode, map_index)
 	lobby_changed.emit()

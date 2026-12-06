@@ -1,0 +1,39 @@
+-- Dead Zone: схема онлайна для Supabase (бесплатный план).
+-- Выполнить один раз: Supabase → SQL Editor → New query → вставить всё → Run.
+
+-- ID игрока: число по порядку, начиная с 100000
+create sequence if not exists public.player_id_seq start 100000;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  player_id bigint not null unique default nextval('public.player_id_seq'),
+  nickname text not null,
+  created_at timestamptz not null default now(),
+  constraint nickname_format check (
+    char_length(nickname) between 3 and 16 and nickname ~ '^[A-Za-zА-Яа-яЁё0-9_]+$'
+  )
+);
+
+-- Ник уникален без учёта регистра (Вася и ВАСЯ — один ник)
+create unique index if not exists profiles_nickname_lower on public.profiles (lower(nickname));
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "profiles: читать всем" on public.profiles;
+create policy "profiles: читать всем" on public.profiles
+  for select using (true);
+
+drop policy if exists "profiles: создать свой" on public.profiles;
+create policy "profiles: создать свой" on public.profiles
+  for insert to authenticated with check (auth.uid() = id);
+
+drop policy if exists "profiles: менять свой" on public.profiles;
+create policy "profiles: менять свой" on public.profiles
+  for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+
+-- Клиент может писать только ник (ID выдаёт сервер, подменить нельзя)
+revoke insert, update on public.profiles from anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant insert (id, nickname) on public.profiles to authenticated;
+grant update (nickname) on public.profiles to authenticated;
+grant usage on sequence public.player_id_seq to authenticated;

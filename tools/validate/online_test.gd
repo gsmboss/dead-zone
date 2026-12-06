@@ -1,0 +1,131 @@
+extends Node
+## Проверка онлайна без сервера: плагин WebRTC (два соединения в одном процессе), коды комнат,
+## ники, разбор сообщений Realtime, форма вью-моделей (кончик ствола для обвесов).
+## Запуск: godot --headless --path . tools/validate/online_test.tscn
+
+var _problems: int = 0
+
+
+func _ready() -> void:
+	_check_codes()
+	_check_nicknames()
+	_check_realtime_parsing()
+	_check_gun_geometry()
+	await _check_webrtc()
+	print("\nИТОГ: %s" % ("проблем нет" if _problems == 0 else "проблем: %d" % _problems))
+	get_tree().quit(1 if _problems > 0 else 0)
+
+
+func _fail(text: String) -> void:
+	_problems += 1
+	print("  ОШИБКА: " + text)
+
+
+func _check_codes() -> void:
+	print("=== Коды комнат ===")
+	var code: String = OnlineRoom.make_code()
+	if code.length() != OnlineRoom.CODE_LENGTH or OnlineRoom.normalize_code(code) != code:
+		_fail("make_code: %s" % code)
+	var normalized: String = OnlineRoom.normalize_code(" ab-cde ")
+	if normalized != "ABCDE":
+		_fail("normalize_code(' ab-cde ') = %s" % normalized)
+	print("  код: %s, ввод 'xy o1z' → %s" % [code, OnlineRoom.normalize_code("xy o1z")])
+
+
+func _check_nicknames() -> void:
+	print("=== Ники ===")
+	var cases: Dictionary = {"Вася_99": true, "ab": false, "Player One": false, "Ёжик": true,
+		"x".repeat(17): false, "Zombie_Killer": true}
+	for nick: String in cases:
+		var ok: bool = Account.check_nickname(nick).is_empty()
+		if ok != bool(cases[nick]):
+			_fail("ник '%s': ожидалось %s" % [nick, cases[nick]])
+
+
+func _check_realtime_parsing() -> void:
+	print("=== Разбор Realtime ===")
+	var channel := RealtimeChannel.new()
+	add_child(channel)
+	channel._topic = "realtime:dz-room-ABCDE"
+	channel._join_ref = "1"
+	channel.phase = RealtimeChannel.Phase.JOINING
+	var got: Array = []
+	channel.joined.connect(func() -> void: got.append("joined"))
+	channel.message.connect(func(event: String, payload: Dictionary) -> void: got.append([event, payload]))
+	channel._handle('{"topic":"realtime:dz-room-ABCDE","event":"phx_reply","ref":"1","payload":{"status":"ok","response":{}}}')
+	channel._handle('{"topic":"realtime:dz-room-ABCDE","event":"broadcast","ref":null,"payload":{"type":"broadcast","event":"join","payload":{"id":42,"protocol":7}}}')
+	channel._handle('{"topic":"realtime:other","event":"broadcast","payload":{"event":"x","payload":{}}}')
+	if got.size() != 2 or got[0] != "joined" or str(got[1][0]) != "join" or int(got[1][1]["id"]) != 42:
+		_fail("Realtime: %s" % str(got))
+	channel.phase = RealtimeChannel.Phase.CLOSED
+	channel.queue_free()
+
+
+func _check_gun_geometry() -> void:
+	print("=== Форма вью-моделей (обвесы) ===")
+	for path: String in ["pistol", "smg", "rifle", "shotgun", "awm"]:
+		var weapon := load("res://weapons/data/%s.tres" % path) as WeaponData
+		if weapon == null or weapon.view_model == null:
+			_fail("нет вью-модели у %s" % path)
+			continue
+		var manager := WeaponManager.new()
+		var instance := weapon.view_model.instantiate() as Node3D
+		manager.add_child(instance)
+		instance.position = weapon.model_position * WeaponManager.VIEW_MODEL_SHRINK
+		instance.rotation_degrees = weapon.model_rotation_degrees
+		instance.scale = Vector3.ONE * weapon.model_scale * WeaponManager.VIEW_MODEL_SHRINK
+		manager._view_instance = instance
+		var gun: Dictionary = manager._get_gun_geometry(weapon)
+		var muzzle: Vector3 = instance.transform * weapon.muzzle_position
+		if gun.is_empty():
+			_fail("%s: форма не посчитана" % path)
+		else:
+			var tip: Vector3 = gun["tip"]
+			print("  %-8s кончик %s  длина %.3f  верх %.3f низ %.3f  muzzle_position → %s (%.0f%% длины)" % [path,
+				tip, gun["length"], gun["top_y"], gun["under_y"], muzzle,
+				muzzle.distance_to(tip) / float(gun["length"]) * 100.0])
+			if tip.z > -0.05:
+				_fail("%s: кончик ствола не впереди камеры" % path)
+		manager.free()
+
+
+func _check_webrtc() -> void:
+	print("=== WebRTC ===")
+	if not OnlineRoom.is_supported():
+		_fail("плагин WebRTC не загрузился")
+		return
+	var a := WebRTCPeerConnection.new()
+	var b := WebRTCPeerConnection.new()
+	a.initialize({"iceServers": []})
+	b.initialize({"iceServers": []})
+	a.session_description_created.connect(func(type: String, sdp: String) -> void:
+		a.set_local_description(type, sdp)
+		b.set_remote_description(type, sdp))
+	b.session_description_created.connect(func(type: String, sdp: String) -> void:
+		b.set_local_description(type, sdp)
+		a.set_remote_description(type, sdp))
+	a.ice_candidate_created.connect(func(media: String, index: int, name: String) -> void:
+		b.add_ice_candidate(media, index, name))
+	b.ice_candidate_created.connect(func(media: String, index: int, name: String) -> void:
+		a.add_ice_candidate(media, index, name))
+	var channel_a: WebRTCDataChannel = a.create_data_channel("game", {"id": 1, "negotiated": true})
+	var channel_b: WebRTCDataChannel = b.create_data_channel("game", {"id": 1, "negotiated": true})
+	a.create_offer()
+	var left: float = 8.0
+	var received: String = ""
+	var sent: bool = false
+	while left > 0.0 and received.is_empty():
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+		a.poll()
+		b.poll()
+		if channel_a.get_ready_state() == WebRTCDataChannel.STATE_OPEN and not sent:
+			channel_a.put_packet("привет".to_utf8_buffer())
+			sent = true
+		if channel_b.get_available_packet_count() > 0:
+			received = channel_b.get_packet().get_string_from_utf8()
+	print("  состояние: %d, получено: '%s'" % [a.get_connection_state(), received])
+	if received != "привет":
+		_fail("WebRTC: данные не дошли за 8 с")
+	a.close()
+	b.close()

@@ -1,0 +1,360 @@
+extends Node
+## Автозагрузка "Account": аккаунт для онлайна. Вход по почте: игрок вводит почту → приходит код →
+## вводит код → придумывает ник → получает ID игрока (число от 100000, выдаёт сервер).
+## Сервер — Supabase (бесплатный план): Auth (код из письма), таблица profiles (ник, player_id),
+## настройки — online/online_config.tres, схема — online/supabase_schema.sql, инструкция — docs/ONLINE_SETUP.md.
+## Сессия (refresh token) хранится в user://account.cfg — повторно входить не нужно.
+
+signal changed
+## Ошибка или подсказка для окна (уже переведённый текст)
+signal message(text: String)
+
+enum State { SIGNED_OUT, CODE_SENT, NEED_NICKNAME, READY }
+
+const CONFIG_PATH: String = "res://online/online_config.tres"
+const SAVE_PATH: String = "user://account.cfg"
+const REQUEST_TIMEOUT: float = 15.0
+## Обновлять токен заранее, за столько секунд до конца
+const REFRESH_MARGIN: int = 120
+const NICK_MIN: int = 3
+const NICK_MAX: int = 16
+const CODE_MIN: int = 6
+const CODE_MAX: int = 10
+## Повторная отправка кода — не чаще (у Supabase лимит писем)
+const RESEND_COOLDOWN: float = 60.0
+
+var config: OnlineConfig
+var state: State = State.SIGNED_OUT
+var email: String = ""
+var user_id: String = ""
+var nickname: String = ""
+var player_id: int = 0
+## Идёт запрос к серверу — кнопки окна неактивны
+var busy: bool = false
+
+var _access_token: String = ""
+var _refresh_token: String = ""
+var _expires_at: int = 0
+var _code_sent_at: float = -1000.0
+var _nick_regex: RegEx
+var _email_regex: RegEx
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if ResourceLoader.exists(CONFIG_PATH):
+		config = load(CONFIG_PATH) as OnlineConfig
+	if config == null:
+		push_warning("Account: нет %s — онлайн выключен" % CONFIG_PATH)
+	_nick_regex = RegEx.create_from_string("^[A-Za-zА-Яа-яЁё0-9_]+$")
+	_email_regex = RegEx.create_from_string("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+	_load()
+
+
+# ---------- Состояние ----------
+
+func is_configured() -> bool:
+	return config != null and config.is_configured()
+
+
+func is_signed_in() -> bool:
+	return state == State.READY
+
+
+## Ник с номером для списков: «Вася #100123»
+func get_display_name() -> String:
+	if not is_signed_in():
+		return ""
+	return "%s #%d" % [nickname, player_id]
+
+
+func get_access_token() -> String:
+	return _access_token
+
+
+func seconds_until_resend() -> int:
+	return maxi(0, ceili(RESEND_COOLDOWN - (Time.get_ticks_msec() / 1000.0 - _code_sent_at)))
+
+
+# ---------- Вход ----------
+
+## Шаг 1: отправить код на почту (пользователь создаётся сам, если его ещё нет)
+func request_code(new_email: String) -> void:
+	new_email = new_email.strip_edges().to_lower()
+	if busy or not _check_configured():
+		return
+	if _email_regex.search(new_email) == null:
+		message.emit(UIKit.t("НЕВЕРНАЯ ПОЧТА"))
+		return
+	if new_email == email and state == State.CODE_SENT and seconds_until_resend() > 0:
+		message.emit(UIKit.t("ПОДОЖДИ %d С И ОТПРАВЬ ЕЩЁ РАЗ") % seconds_until_resend())
+		return
+	busy = true
+	changed.emit()
+	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/auth/v1/otp",
+		{"email": new_email, "create_user": true}, false)
+	busy = false
+	if int(reply["code"]) in [200, 201, 204]:
+		email = new_email
+		state = State.CODE_SENT
+		_code_sent_at = Time.get_ticks_msec() / 1000.0
+		_save()
+		message.emit(UIKit.t("КОД ОТПРАВЛЕН НА %s") % email)
+	else:
+		message.emit(reply["error"])
+	changed.emit()
+
+
+## Шаг 2: код из письма
+func verify_code(code: String) -> void:
+	code = code.strip_edges().replace(" ", "")
+	if busy or not _check_configured():
+		return
+	if code.length() < CODE_MIN or code.length() > CODE_MAX or not code.is_valid_int():
+		message.emit(UIKit.t("КОД — ЭТО %d ЦИФР ИЗ ПИСЬМА") % CODE_MIN)
+		return
+	busy = true
+	changed.emit()
+	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/auth/v1/verify",
+		{"type": "email", "email": email, "token": code}, false)
+	if int(reply["code"]) != 200 or not reply["data"] is Dictionary:
+		busy = false
+		message.emit(reply["error"])
+		changed.emit()
+		return
+	_apply_session(reply["data"])
+	await _load_profile()
+	busy = false
+	changed.emit()
+
+
+## Шаг 3: ник (первый вход) или смена ника
+func set_nickname(new_nickname: String) -> void:
+	new_nickname = new_nickname.strip_edges()
+	if busy or not _check_configured():
+		return
+	var problem: String = check_nickname(new_nickname)
+	if not problem.is_empty():
+		message.emit(problem)
+		return
+	busy = true
+	changed.emit()
+	if not await ensure_session():
+		busy = false
+		changed.emit()
+		return
+	var reply: Dictionary
+	if state == State.READY:
+		reply = await _call(HTTPClient.METHOD_PATCH, "/rest/v1/profiles?id=eq." + user_id.uri_encode(),
+			{"nickname": new_nickname}, true, ["Prefer: return=representation"])
+	else:
+		reply = await _call(HTTPClient.METHOD_POST, "/rest/v1/profiles",
+			{"id": user_id, "nickname": new_nickname}, true, ["Prefer: return=representation"])
+	busy = false
+	if int(reply["code"]) in [200, 201] and reply["data"] is Array and not (reply["data"] as Array).is_empty():
+		_apply_profile((reply["data"] as Array)[0])
+		message.emit(UIKit.t("ГОТОВО! ТВОЙ ID: %d") % player_id)
+	elif int(reply["code"]) == 409:
+		message.emit(UIKit.t("НИК ЗАНЯТ — ПРИДУМАЙ ДРУГОЙ"))
+	else:
+		message.emit(reply["error"])
+	changed.emit()
+
+
+## Пустая строка — ник подходит, иначе — почему нет
+func check_nickname(value: String) -> String:
+	if value.length() < NICK_MIN or value.length() > NICK_MAX:
+		return UIKit.t("НИК — ОТ %d ДО %d СИМВОЛОВ") % [NICK_MIN, NICK_MAX]
+	if _nick_regex.search(value) == null:
+		return UIKit.t("В НИКЕ — ТОЛЬКО БУКВЫ, ЦИФРЫ И _")
+	return ""
+
+
+## Ввести другую почту (после отправки кода)
+func change_email() -> void:
+	if state == State.CODE_SENT:
+		state = State.SIGNED_OUT
+		_save()
+		changed.emit()
+
+
+func sign_out() -> void:
+	if is_configured() and not _access_token.is_empty():
+		_call(HTTPClient.METHOD_POST, "/auth/v1/logout", {}, true)  # без ожидания: выход и без сети
+	_clear_session()
+	state = State.SIGNED_OUT
+	nickname = ""
+	player_id = 0
+	_save()
+	changed.emit()
+
+
+## Живой токен перед онлайн-действием (обновляет, если истекает). false — нужно войти заново
+func ensure_session() -> bool:
+	if _refresh_token.is_empty():
+		return false
+	if int(Time.get_unix_time_from_system()) < _expires_at - REFRESH_MARGIN:
+		return true
+	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/auth/v1/token?grant_type=refresh_token",
+		{"refresh_token": _refresh_token}, false)
+	if int(reply["code"]) == 200 and reply["data"] is Dictionary:
+		_apply_session(reply["data"])
+		return true
+	if int(reply["code"]) in [400, 401, 403]:
+		_clear_session()
+		state = State.SIGNED_OUT
+		_save()
+		message.emit(UIKit.t("ВХОД УСТАРЕЛ — ВОЙДИ СНОВА"))
+		changed.emit()
+	else:
+		message.emit(reply["error"])
+	return false
+
+
+## Обновить ник и ID с сервера (после входа и при открытии онлайна)
+func refresh_profile() -> void:
+	if busy or _refresh_token.is_empty() or not is_configured():
+		return
+	busy = true
+	changed.emit()
+	if await ensure_session():
+		await _load_profile()
+	busy = false
+	changed.emit()
+
+
+# ---------- Внутреннее ----------
+
+func _check_configured() -> bool:
+	if is_configured():
+		return true
+	message.emit(UIKit.t("ОНЛАЙН НЕ НАСТРОЕН"))
+	return false
+
+
+func _load_profile() -> void:
+	var reply: Dictionary = await _call(HTTPClient.METHOD_GET,
+		"/rest/v1/profiles?select=nickname,player_id&id=eq." + user_id.uri_encode(), null, true)
+	if int(reply["code"]) != 200 or not reply["data"] is Array:
+		message.emit(reply["error"])
+		return
+	var rows: Array = reply["data"]
+	if rows.is_empty():
+		state = State.NEED_NICKNAME
+		message.emit(UIKit.t("ПРИДУМАЙ НИК"))
+	else:
+		_apply_profile(rows[0])
+	_save()
+
+
+func _apply_profile(row: Variant) -> void:
+	if not row is Dictionary:
+		return
+	nickname = str((row as Dictionary).get("nickname", ""))
+	player_id = int((row as Dictionary).get("player_id", 0))
+	state = State.READY if not nickname.is_empty() else State.NEED_NICKNAME
+	_save()
+
+
+func _apply_session(data: Dictionary) -> void:
+	_access_token = str(data.get("access_token", ""))
+	_refresh_token = str(data.get("refresh_token", _refresh_token))
+	var expires_in: int = int(data.get("expires_in", 3600))
+	_expires_at = int(data.get("expires_at", int(Time.get_unix_time_from_system()) + expires_in))
+	var user: Variant = data.get("user")
+	if user is Dictionary:
+		user_id = str((user as Dictionary).get("id", user_id))
+		var user_email: String = str((user as Dictionary).get("email", ""))
+		if not user_email.is_empty():
+			email = user_email
+	if state == State.SIGNED_OUT or state == State.CODE_SENT:
+		state = State.NEED_NICKNAME if nickname.is_empty() else State.READY
+	_save()
+
+
+func _clear_session() -> void:
+	_access_token = ""
+	_refresh_token = ""
+	_expires_at = 0
+	user_id = ""
+
+
+## Запрос к Supabase: {code (0 — нет сети), data (JSON), error (текст для игрока)}
+func _call(method: HTTPClient.Method, path: String, body: Variant, auth: bool,
+		extra_headers: PackedStringArray = PackedStringArray()) -> Dictionary:
+	var http := HTTPRequest.new()
+	http.timeout = REQUEST_TIMEOUT
+	add_child(http)
+	var bearer: String = _access_token if auth and not _access_token.is_empty() else config.anon_key
+	var headers := PackedStringArray(["apikey: " + config.anon_key, "Authorization: Bearer " + bearer,
+		"Content-Type: application/json", "Accept: application/json"])
+	headers.append_array(extra_headers)
+	var text: String = "" if body == null else JSON.stringify(body)
+	var err: Error = http.request(config.get_base_url() + path, headers, method, text)
+	if err != OK:
+		http.queue_free()
+		push_warning("Account: запрос %s не отправлен (%s)" % [path, error_string(err)])
+		return {"code": 0, "data": null, "error": UIKit.t("НЕТ СЕТИ")}
+	var result: Array = await http.request_completed
+	http.queue_free()
+	if int(result[0]) != HTTPRequest.RESULT_SUCCESS:
+		return {"code": 0, "data": null, "error": UIKit.t("НЕТ СЕТИ — ПРОВЕРЬ ИНТЕРНЕТ")}
+	var code: int = int(result[1])
+	var raw: PackedByteArray = result[3]
+	var data: Variant = JSON.parse_string(raw.get_string_from_utf8()) if raw.size() > 0 else null
+	return {"code": code, "data": data, "error": _error_text(code, data)}
+
+
+func _error_text(code: int, data: Variant) -> String:
+	if code >= 200 and code < 300:
+		return ""
+	var error_code: String = ""
+	var details: String = ""
+	if data is Dictionary:
+		error_code = str((data as Dictionary).get("error_code", (data as Dictionary).get("code", "")))
+		details = str((data as Dictionary).get("msg", (data as Dictionary).get("message", "")))
+	if code == 429 or error_code == "over_email_send_rate_limit" or error_code == "over_request_rate_limit":
+		return UIKit.t("СЛИШКОМ ЧАСТО — ПОДОЖДИ МИНУТУ")
+	if error_code == "otp_expired" or details.to_lower().contains("expired") or details.to_lower().contains("invalid"):
+		return UIKit.t("КОД НЕВЕРНЫЙ ИЛИ УСТАРЕЛ")
+	if code == 409 or error_code == "23505":
+		return UIKit.t("НИК ЗАНЯТ — ПРИДУМАЙ ДРУГОЙ")
+	if code == 404 or error_code == "42P01" or error_code == "PGRST205":
+		return UIKit.t("НА СЕРВЕРЕ НЕТ ТАБЛИЦЫ PROFILES (СМ. docs/ONLINE_SETUP.md)")
+	push_warning("Account: ошибка сервера %d %s %s" % [code, error_code, details])
+	return UIKit.t("ОШИБКА СЕРВЕРА (%d)") % code
+
+
+func _save() -> void:
+	var file := ConfigFile.new()
+	file.set_value("account", "state", state)
+	file.set_value("account", "email", email)
+	file.set_value("account", "user_id", user_id)
+	file.set_value("account", "nickname", nickname)
+	file.set_value("account", "player_id", player_id)
+	file.set_value("session", "refresh_token", _refresh_token)
+	file.set_value("session", "access_token", _access_token)
+	file.set_value("session", "expires_at", _expires_at)
+	var err: Error = file.save(SAVE_PATH)
+	if err != OK:
+		push_warning("Account: не удалось сохранить %s (%s)" % [SAVE_PATH, error_string(err)])
+
+
+func _load() -> void:
+	var file := ConfigFile.new()
+	if file.load(SAVE_PATH) != OK:
+		return
+	email = str(file.get_value("account", "email", ""))
+	user_id = str(file.get_value("account", "user_id", ""))
+	nickname = str(file.get_value("account", "nickname", ""))
+	player_id = int(file.get_value("account", "player_id", 0))
+	_refresh_token = str(file.get_value("session", "refresh_token", ""))
+	_access_token = str(file.get_value("session", "access_token", ""))
+	_expires_at = int(file.get_value("session", "expires_at", 0))
+	var saved: int = int(file.get_value("account", "state", State.SIGNED_OUT))
+	if not _refresh_token.is_empty() and not user_id.is_empty():
+		state = State.READY if not nickname.is_empty() else State.NEED_NICKNAME
+	elif saved == State.CODE_SENT and not email.is_empty():
+		state = State.CODE_SENT
+	else:
+		state = State.SIGNED_OUT
