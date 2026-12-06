@@ -19,9 +19,14 @@ const EXPLOSIVE_MODELS: PackedStringArray = ["res://models/environment/Barrel.gl
 const HUB_SCENE: String = "res://hub/hub.tscn"
 
 
+## Модели, по которым шаги звучат как по металлу (контейнеры, машины)
+const METAL_MODEL_HINTS: PackedStringArray = ["Container", "Vehicle_", "Car", "Truck", "Dumpster"]
+
+
 func _ready() -> void:
 	collision_layer = PhysicsLayers.WORLD
 	collision_mask = 0
+	_mark_surface()
 
 	var box_size: Vector3 = custom_size
 	var box_center: Vector3 = custom_center
@@ -80,3 +85,15 @@ func _compute_local_bounds() -> AABB:
 			result = bounds
 			has_bounds = true
 	return result
+
+
+## Звук шагов по крыше контейнера или машины — металлический (GameSounds.get_footsteps)
+func _mark_surface() -> void:
+	if has_meta(&"footstep_surface"):
+		return
+	for child: Node in get_children():
+		var file: String = child.scene_file_path.get_file()
+		for hint: String in METAL_MODEL_HINTS:
+			if file.contains(hint):
+				set_meta(&"footstep_surface", &"metal")
+				return

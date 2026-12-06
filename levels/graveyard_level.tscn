@@ -52,6 +52,7 @@ agent_radius = 0.4
 agent_max_slope = 35.0
 
 [node name="GraveyardLevel" type="Node3D" unique_id=1909746146]
+metadata/footstep_surface = &"grass"
 
 [node name="Player" parent="." unique_id=252144313 node_paths=PackedStringArray("touch_controls") instance=ExtResource("1_w7r7j")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1, -2)

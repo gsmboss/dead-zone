@@ -225,6 +225,7 @@ static func create_from_net_info(info: String) -> DrivableCar:
 
 
 func _ready() -> void:
+	set_meta(&"footstep_surface", &"metal")  # шаги по крыше — металл
 	add_to_group(GROUP)
 	collision_layer = PhysicsLayers.WORLD
 	collision_mask = PhysicsLayers.WORLD

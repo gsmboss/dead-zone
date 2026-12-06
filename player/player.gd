@@ -570,7 +570,7 @@ func _try_slide(input_dir: Vector2) -> void:
 	_stamina_delay = stamina_regen_delay
 	_slide_left = slide_time
 	_slide_direction = -global_basis.z
-	Sfx.play_2d(Sfx.pick(Sfx.sounds.footsteps), footstep_volume_db + 6.0, 0.7, 0.0)
+	Sfx.play_2d(Sfx.pick(Sfx.sounds.get_footsteps(_get_floor_surface())), footstep_volume_db + 6.0, 0.7, 0.0)
 
 
 ## Рывок вперёд с опущенной камерой, скорость падает к концу
@@ -731,10 +731,27 @@ func _update_head_bob(delta: float, speed: float) -> void:
 			camera.position.y = _camera_base_y + bob_sin * bob_amplitude
 		# Шаг — в нижней точке покачивания
 		if _last_bob_sin > 0.0 and bob_sin <= 0.0:
-			Sfx.play_2d(Sfx.pick(Sfx.sounds.footsteps), footstep_volume_db, 1.0, 0.1)
+			Sfx.play_2d(Sfx.pick(Sfx.sounds.get_footsteps(_get_floor_surface())), footstep_volume_db, 1.0, 0.1)
 		_last_bob_sin = bob_sin
 	else:
 		_bob_time = 0.0
 		_last_bob_sin = 0.0
 		if move_camera:
 			camera.position.y = lerpf(camera.position.y, _camera_base_y, clampf(10.0 * delta, 0.0, 1.0))
+
+
+## Поверхность под ногами для звука шагов: метаданные "footstep_surface" коллайдера пола
+## (контейнер, машина — metal), иначе корня уровня (лес — grass, перевал — snow). Вызывается на шаге
+func _get_floor_surface() -> StringName:
+	for i: int in get_slide_collision_count():
+		var collision: KinematicCollision3D = get_slide_collision(i)
+		if collision.get_normal().y < 0.6:
+			continue
+		var collider := collision.get_collider() as Node
+		if collider != null and collider.has_meta(&"footstep_surface"):
+			return StringName(str(collider.get_meta(&"footstep_surface")))
+		break
+	var scene: Node = get_tree().current_scene if is_inside_tree() else null
+	if scene != null and scene.has_meta(&"footstep_surface"):
+		return StringName(str(scene.get_meta(&"footstep_surface")))
+	return &""

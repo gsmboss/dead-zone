@@ -66,10 +66,29 @@
 [ext_resource type="AudioStream" path="res://audio/world/rain_loop.ogg" id="w4"]
 [ext_resource type="AudioStream" path="res://audio/music/ambient_city.ogg" id="m1"]
 [ext_resource type="AudioStream" path="res://audio/music/combat.ogg" id="m2"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_grass_01.ogg" id="fs_grass1"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_grass_02.ogg" id="fs_grass2"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_grass_03.ogg" id="fs_grass3"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_grass_04.ogg" id="fs_grass4"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_snow_01.ogg" id="fs_snow1"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_snow_02.ogg" id="fs_snow2"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_snow_03.ogg" id="fs_snow3"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_snow_04.ogg" id="fs_snow4"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_metal_01.ogg" id="fs_metal1"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_metal_02.ogg" id="fs_metal2"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_metal_03.ogg" id="fs_metal3"]
+[ext_resource type="AudioStream" path="res://audio/player/footstep_metal_04.ogg" id="fs_metal4"]
+[ext_resource type="AudioStream" path="res://audio/weapons/melee_swing_01.ogg" id="sw1"]
+[ext_resource type="AudioStream" path="res://audio/weapons/melee_swing_02.ogg" id="sw2"]
+[ext_resource type="AudioStream" path="res://audio/weapons/melee_swing_03.ogg" id="sw3"]
 
 [resource]
 script = ExtResource("1_snd")
 footsteps = Array[AudioStream]([ExtResource("a1"), ExtResource("a2"), ExtResource("a3"), ExtResource("a4"), ExtResource("a5")])
+footsteps_grass = Array[AudioStream]([ExtResource("fs_grass1"), ExtResource("fs_grass2"), ExtResource("fs_grass3"), ExtResource("fs_grass4")])
+footsteps_snow = Array[AudioStream]([ExtResource("fs_snow1"), ExtResource("fs_snow2"), ExtResource("fs_snow3"), ExtResource("fs_snow4")])
+footsteps_metal = Array[AudioStream]([ExtResource("fs_metal1"), ExtResource("fs_metal2"), ExtResource("fs_metal3"), ExtResource("fs_metal4")])
+melee_swings = Array[AudioStream]([ExtResource("sw1"), ExtResource("sw2"), ExtResource("sw3")])
 player_hurt = Array[AudioStream]([ExtResource("a6"), ExtResource("a7"), ExtResource("a8")])
 flesh_hits = Array[AudioStream]([ExtResource("a9"), ExtResource("a10"), ExtResource("a11"), ExtResource("a12"), ExtResource("a13")])
 world_hits = Array[AudioStream]([ExtResource("a14"), ExtResource("a15"), ExtResource("a16"), ExtResource("a17"), ExtResource("a18")])

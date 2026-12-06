@@ -886,7 +886,12 @@ func _melee_attack(weapon: WeaponData) -> void:
 	_cooldown = interval
 	_hit_sound_played = false
 	_melee_hit.clear()
-	Sfx.play_2d(weapon.fire_sound, weapon.fire_volume_db, weapon.fire_pitch)
+	if weapon.fire_sound != null:
+		Sfx.play_2d(weapon.fire_sound, weapon.fire_volume_db, weapon.fire_pitch)
+	else:
+		# Свист взмаха: тяжёлое оружие (медленный удар) — ниже
+		var pitch: float = clampf(0.55 / maxf(interval, 0.2), 0.75, 1.25) * weapon.fire_pitch
+		Sfx.play_2d(Sfx.pick(Sfx.sounds.melee_swings), weapon.fire_volume_db - 4.0, pitch, 0.08)
 	_play_swing(weapon, interval)
 
 	var forward: Vector3 = -camera.global_basis.z
