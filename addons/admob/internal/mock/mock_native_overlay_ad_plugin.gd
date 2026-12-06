@@ -89,7 +89,12 @@ func load(ad_unit_id: String, _ad_request_dictionary: Dictionary, _keywords: Arr
 
 	var timer := (Engine.get_main_loop() as SceneTree).create_timer(0.5)
 	timer.timeout.connect(func():
+		# Dead Zone: объявление могли уничтожить раньше, чем «загрузился» макет
+		if not _ads.has(uid):
+			return
 		emit_signal("on_native_overlay_ad_loaded", uid)
+		if not _ads.has(uid):
+			return
 		var ad: Dictionary = _ads[uid]
 		if not ad.get("is_hidden", false) and is_instance_valid(ad["ui"]):
 			_update_ui_position(uid)

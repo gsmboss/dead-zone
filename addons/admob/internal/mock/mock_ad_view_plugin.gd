@@ -133,7 +133,12 @@ func load_ad(uid: int, _ad_request_dictionary: Dictionary, _keywords: Array) -> 
 
 	var timer := (Engine.get_main_loop() as SceneTree).create_timer(0.5)
 	timer.timeout.connect(func():
+		# Dead Zone: баннер могли уничтожить (hide_banner) раньше, чем «загрузился» макет
+		if not _ads.has(uid):
+			return
 		on_ad_loaded.emit(uid)
+		if not _ads.has(uid):
+			return
 		var ad: Dictionary = _ads[uid]
 		if not ad.get("is_hidden", false) and is_instance_valid(ad["ui"]):
 			_update_size(uid)
