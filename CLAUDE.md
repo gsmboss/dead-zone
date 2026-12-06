@@ -539,3 +539,11 @@ Net.host_online/join_online, Net.room_code, is_online_room; Net.PROTOCOL = 7 (в
 Звуки: взмах ближнего боя (GameSounds.melee_swings, если у оружия нет fire_sound), шаги по поверхностям
 GameSounds.get_footsteps — метаданные footstep_surface (grass/snow/metal) у коллайдера пола или корня уровня;
 синтез — tools/sfx/make_sfx.py. Сохранение подписано (sha256 + соль, ключ "sig" первым), копия user://save.json.bak.
+Друзья и уровни: player/player_level.gd (PlayerLevel — XP_PER_EVENT, xp_to_next, награда reward_for, MAX_LEVEL 100),
+GameState.xp / add_xp / get_level, сигналы xp_changed, level_changed (плашка AchievementToast «НОВЫЙ УРОВЕНЬ!», id level_N);
+старые сохранения — опыт по _stats. Значок ui/level_badge.gd (LevelBadge) в верхней строке убежища. Окно ui/hub/friends_panel.gd
+(FriendsPanel, плитка ДРУЗЬЯ): поиск по ID/нику, заявки, «В СЕТИ», «ИГРАТЬ ВМЕСТЕ» (код комнаты друга-хоста → HubHUD
+открывает лобби ОНЛАЙН и Net.join_online). Account: search_players, get_friends/add_friend/accept_friend/remove_friend (RPC),
+_send_presence раз в минуту (level, room_code; last_seen ставит триггер), friends_unavailable — сервер без
+docs/supabase_friends.sql. Ник только A–Z, 0–9, _ (Account.filter_nickname; старый ник с кириллицей → NEED_NICKNAME).
+Почта: Brevo SMTP в Supabase, шаблон docs/supabase_email_code.html ({{ .Token }}), вход — 6 цифр из письма.
