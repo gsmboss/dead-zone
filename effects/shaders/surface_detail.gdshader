@@ -9,8 +9,8 @@ uniform float roughness : hint_range(0.0, 1.0) = 0.9;
 uniform float metallic : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D noise_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 // Крупные пятна: размер (меньше — крупнее) и сила
-uniform float detail_scale = 0.12;
-uniform float detail_strength : hint_range(0.0, 1.0) = 0.3;
+uniform float detail_scale = 0.22;
+uniform float detail_strength : hint_range(0.0, 1.0) = 0.2;
 // Мелкое зерно (второй слой шума — только на высоком качестве)
 uniform bool fine_detail = false;
 uniform float fine_scale = 1.1;

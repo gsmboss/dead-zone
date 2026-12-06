@@ -55,6 +55,26 @@ const FLAME_HOLD_TIME: float = 0.15
 ## Длительность замаха и возврата модели ближнего боя (доли интервала удара)
 const SWING_OUT_SHARE: float = 0.35
 const SWING_BACK_SHARE: float = 0.5
+## Отдача модели: подброс ствола (° на 1° отдачи камеры) и случайный крен, возврат пружиной
+const KICK_PITCH_PER_RECOIL: float = 3.0
+const KICK_PITCH_MAX: float = 16.0
+const KICK_ROLL_PER_RECOIL: float = 1.6
+const KICK_ROLL_MAX: float = 6.0
+const KICK_RETURN_SPEED: float = 11.0
+## В прицеле подброс слабее
+const KICK_ADS_FACTOR: float = 0.45
+## Толчок угла обзора при выстреле (° на 1° отдачи) и лёгкая тряска камеры
+const FOV_KICK_PER_RECOIL: float = 0.55
+const FOV_KICK_MAX: float = 3.5
+const FOV_KICK_RETURN_SPEED: float = 12.0
+const SHOT_SHAKE_PER_RECOIL: float = 0.025
+## Оружие отстаёт от поворота камеры (м на радиан поворота за кадр) и возвращается
+const LOOK_SWAY_AMOUNT: float = 0.05
+const LOOK_SWAY_MAX: float = 0.025
+const LOOK_SWAY_RETURN_SPEED: float = 9.0
+## Трассеры: не больше стольких лучей на выстрел (у дробовика их 8), дальность трассера
+const TRACERS_PER_SHOT: int = 2
+const TRACER_MAX_DISTANCE: float = 70.0
 
 ## Запасной список, если в сохранении нет купленного оружия
 @export var weapons: Array[WeaponData] = []
@@ -109,6 +129,13 @@ var _bloom: float = 0.0
 # Здоровья, уже задетые текущим ударом (без аллокаций: очищается перед ударом)
 var _melee_hit: Array[Health] = []
 var _rng := RandomNumberGenerator.new()
+## Отдача модели (x — подброс °, y — крен °), толчок обзора, отставание от поворота
+var _kick_rot: Vector2 = Vector2.ZERO
+var _fov_kick: float = 0.0
+var _look_sway: Vector2 = Vector2.ZERO
+var _last_camera_rotation: Vector3 = Vector3.ZERO
+var _has_last_camera_rotation: bool = false
+var _tracers_left: int = 0
 
 # Модели
 var _current_model: Node3D
@@ -347,7 +374,8 @@ func _update_aim(delta: float) -> void:
 	if camera != null:
 		var weapon: WeaponData = get_current_weapon()
 		var zoom: float = weapon.ads_fov_multiplier if weapon != null else 1.0
-		camera.fov = lerpf(_base_fov, _base_fov * zoom, smoothstep(0.0, 1.0, _aim_weight))
+		_fov_kick = lerpf(_fov_kick, 0.0, clampf(FOV_KICK_RETURN_SPEED * delta, 0.0, 1.0))
+		camera.fov = lerpf(_base_fov, _base_fov * zoom, smoothstep(0.0, 1.0, _aim_weight)) + _fov_kick
 	_speed_ratio = 0.0
 	if player != null and player.is_on_floor() and player.move_speed > 0.0:
 		_speed_ratio = clampf(Vector2(player.velocity.x, player.velocity.z).length() / player.move_speed, 0.0, 1.0)
@@ -372,6 +400,11 @@ func _animate_model(delta: float) -> void:
 		reload_weight = sin(clampf(progress, 0.0, 1.0) * PI)
 		offset += RELOAD_OFFSET * reload_weight
 
+	_update_look_sway(delta, sway)
+	offset.x += _look_sway.x
+	offset.y += _look_sway.y
+	_kick_rot = _kick_rot.lerp(Vector2.ZERO, clampf(KICK_RETURN_SPEED * delta, 0.0, 1.0))
+
 	var target: Vector3 = _model_rest + offset * k
 	if _aim_weight > 0.0:
 		# В прицеле оружие уходит к центру экрана и поднимается
@@ -380,7 +413,29 @@ func _animate_model(delta: float) -> void:
 	_current_model.position = _current_model.position.lerp(target, clampf(GUN_RETURN_SPEED * delta, 0.0, 1.0))
 	# Поворот не трогаем во время замаха (им управляет твин)
 	if _swing_tween == null or not _swing_tween.is_running():
-		_current_model.rotation_degrees = _model_base_rotation + RELOAD_TILT_DEGREES * reload_weight
+		var euler: Vector3 = _model_base_rotation + RELOAD_TILT_DEGREES * reload_weight
+		if _kick_rot.length_squared() < 0.0001:
+			_current_model.rotation_degrees = euler
+		else:
+			# Подброс и крен — в осях камеры (ствол смотрит в -Z), поверх своего поворота модели
+			var kick := Quaternion(Vector3.RIGHT, deg_to_rad(_kick_rot.x)) \
+				* Quaternion(Vector3.BACK, deg_to_rad(_kick_rot.y))
+			_current_model.quaternion = (kick * Quaternion.from_euler(euler * (PI / 180.0))).normalized()
+
+
+## Отставание оружия от поворота камеры: повернул вправо — ствол чуть уходит влево и догоняет
+func _update_look_sway(delta: float, sway: float) -> void:
+	if camera == null:
+		return
+	var rotation_now: Vector3 = camera.global_rotation
+	if _has_last_camera_rotation:
+		var turn := Vector2(wrapf(rotation_now.y - _last_camera_rotation.y, -PI, PI),
+			-wrapf(rotation_now.x - _last_camera_rotation.x, -PI, PI))
+		_look_sway += turn * LOOK_SWAY_AMOUNT * sway
+		_look_sway = _look_sway.limit_length(LOOK_SWAY_MAX)
+	_last_camera_rotation = rotation_now
+	_has_last_camera_rotation = true
+	_look_sway = _look_sway.lerp(Vector2.ZERO, clampf(LOOK_SWAY_RETURN_SPEED * delta, 0.0, 1.0))
 
 
 # ---------- Модели оружия ----------
@@ -770,6 +825,7 @@ func _fire(weapon: WeaponData) -> void:
 	var any_hit: bool = false
 	var headshot: bool = false
 	var killed: bool = false
+	_tracers_left = TRACERS_PER_SHOT
 	for i in weapon.pellets:
 		var result: Dictionary = _fire_ray(weapon)
 		if result.get("hit", false):
@@ -781,6 +837,7 @@ func _fire(weapon: WeaponData) -> void:
 	_bloom = minf(_bloom + weapon.spread_degrees * weapon.bloom_per_shot,
 		weapon.spread_degrees * weapon.max_bloom_factor)
 	_apply_feedback(weapon)
+	_eject_shell()
 	fired.emit(weapon)
 	_emit_ammo()
 	if any_hit:
@@ -938,15 +995,20 @@ func _shoot_along(weapon: WeaponData, direction: Vector3) -> Dictionary:
 	var target: Vector3 = origin + direction * weapon.max_range
 	var result: Dictionary = _raycast(origin, target)
 	if result.is_empty():
+		_spawn_tracer(weapon, origin + direction * minf(weapon.max_range, TRACER_MAX_DISTANCE))
 		return {}
 
 	var hit_position: Vector3 = result.position
 	var hit_normal: Vector3 = result.normal
 	var hitbox := result.collider as Hitbox
+	_spawn_tracer(weapon, hit_position)
 
 	if hitbox == null:
 		if _impacts != null:
 			_impacts.spawn(hit_position, hit_normal, false)
+			# След пули — только на неподвижном (стены, пол, коробки уровня)
+			if not weapon.is_melee and (result.collider is StaticBody3D or result.collider is CSGShape3D):
+				_impacts.spawn_hole(hit_position, hit_normal)
 		_play_hit_sound(Sfx.sounds.world_hits, hit_position)
 		return {}
 
@@ -1017,6 +1079,14 @@ func _update_target(weapon: WeaponData, delta: float) -> void:
 func _apply_feedback(weapon: WeaponData) -> void:
 	if player != null:
 		player.add_recoil(weapon.recoil_pitch, _rng.randf_range(-weapon.recoil_yaw, weapon.recoil_yaw))
+		if weapon.recoil_pitch > 0.0:
+			player.shake(weapon.recoil_pitch * SHOT_SHAKE_PER_RECOIL)
+	var kick_factor: float = lerpf(1.0, KICK_ADS_FACTOR, _aim_weight)
+	_kick_rot.x = minf(_kick_rot.x + weapon.recoil_pitch * KICK_PITCH_PER_RECOIL * kick_factor, KICK_PITCH_MAX)
+	_kick_rot.y = clampf(_kick_rot.y + _rng.randf_range(-1.0, 1.0) * weapon.recoil_pitch * KICK_ROLL_PER_RECOIL
+		* kick_factor, -KICK_ROLL_MAX, KICK_ROLL_MAX)
+	if not is_scoped():
+		_fov_kick = minf(_fov_kick + weapon.recoil_pitch * FOV_KICK_PER_RECOIL, FOV_KICK_MAX)
 	if _current_model != null and is_instance_valid(_current_model):
 		_current_model.position = _model_rest + Vector3(0.0, 0.0, weapon.gun_kick * _offset_scale())
 	if weapon.hide_flash:
@@ -1028,6 +1098,29 @@ func _apply_feedback(weapon: WeaponData) -> void:
 		_flash_sprite.visible = true
 		_flash_sprite.rotation.z = _rng.randf() * TAU
 		_flash_left = MUZZLE_FLASH_TIME
+
+
+## Трассер от среза ствола (у дробовика — только первые TRACERS_PER_SHOT дробин)
+func _spawn_tracer(weapon: WeaponData, to: Vector3) -> void:
+	if _impacts == null or weapon.is_melee or _tracers_left <= 0:
+		return
+	_tracers_left -= 1
+	var from: Vector3 = camera.global_position
+	if player != null and player.third_person and player.body != null:
+		from = player.body.get_muzzle_position()
+	elif _flash_sprite != null:
+		from = _flash_sprite.global_position
+	_impacts.spawn_tracer(from, to)
+
+
+## Гильза из затвора: чуть позади среза ствола, вправо-вверх
+func _eject_shell() -> void:
+	if _impacts == null or _flash_sprite == null or is_scoped() or (player != null and player.third_person):
+		return
+	var cam_basis: Basis = camera.global_basis
+	var k: float = _offset_scale()
+	var from: Vector3 = _flash_sprite.global_position + cam_basis.z * 0.12 * k + cam_basis.x * 0.01 * k
+	_impacts.spawn_shell(from, cam_basis.x, cam_basis.y, cam_basis.z)
 
 
 # ---------- Перезарядка ----------

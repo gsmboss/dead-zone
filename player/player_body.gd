@@ -136,6 +136,13 @@ func on_fired(weapon: WeaponData) -> void:
 
 
 ## Приветствие (лобби): один раз, потом снова покой
+## Срез ствола в мире (для трассеров от 3-го лица); без оружия — уровень плеча
+func get_muzzle_position() -> Vector3:
+	if _flash != null and is_instance_valid(_flash) and _flash.is_inside_tree():
+		return _flash.global_position
+	return global_position + Vector3.UP * 1.4
+
+
 func play_emote() -> void:
 	if skin != null and not _dead:
 		_play_once(skin.anim_emote)
