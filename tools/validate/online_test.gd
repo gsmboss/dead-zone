@@ -11,6 +11,7 @@ func _ready() -> void:
 	_check_nicknames()
 	_check_realtime_parsing()
 	_check_gun_geometry()
+	_check_save_signature()
 	await _check_webrtc()
 	print("\nИТОГ: %s" % ("проблем нет" if _problems == 0 else "проблем: %d" % _problems))
 	get_tree().quit(1 if _problems > 0 else 0)
@@ -59,6 +60,21 @@ func _check_realtime_parsing() -> void:
 		_fail("Realtime: %s" % str(got))
 	channel.phase = RealtimeChannel.Phase.CLOSED
 	channel.queue_free()
+
+
+func _check_save_signature() -> void:
+	print("=== Подпись сохранения ===")
+	var body: String = JSON.stringify({"coins": 150, "version": 1}, "\t")
+	var signed: String = GameState._sign_save_text(body)
+	if GameState._check_save_signature(signed) != 1:
+		_fail("подпись не проходит проверку")
+	if GameState._check_save_signature(signed.replace("150", "999999")) != -1:
+		_fail("правка монет не замечена")
+	if GameState._check_save_signature(body) != 0:
+		_fail("старое сохранение без подписи должно приниматься")
+	var parsed: Variant = JSON.parse_string(signed)
+	if not parsed is Dictionary or int((parsed as Dictionary).get("coins", 0)) != 150:
+		_fail("подписанный текст не читается как JSON")
 
 
 func _check_gun_geometry() -> void:

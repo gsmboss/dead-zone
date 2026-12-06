@@ -21,6 +21,13 @@ signal shelter_changed
 const SAVE_PATH: String = "user://save.json"
 const TEMP_PATH: String = "user://save.json.tmp"
 const BROKEN_PATH: String = "user://save.json.bad"
+## Копия последнего сохранения: если основное правили руками — грузится она
+const BACKUP_PATH: String = "user://save.json.bak"
+## Подпись сохранения от ручной правки: sha256(соль + текст) первым ключом "sig".
+## Старые сохранения без подписи принимаются и подписываются при следующей записи
+const SIG_PREFIX: String = "{\"sig\":\""
+const SIG_LENGTH: int = 64
+const _SIG_SALT: PackedByteArray = [0x64, 0x7a, 0x2d, 0x53, 0x61, 0x6c, 0x61, 0x6d, 0x39, 0x31, 0x2f, 0x6b, 0x78]
 const SAVE_VERSION: int = 1
 const CATALOG_PATH: String = "res://weapons/data/weapon_catalog.tres"
 const UPGRADE_STATS: Array[String] = ["damage", "magazine", "reload"]
@@ -1164,6 +1171,8 @@ func import_save_code(code: String) -> bool:
 	var text: String = raw.get_string_from_utf8()
 	if text.is_empty() or text.md5_text().substr(0, 8) != parts[1]:
 		return false
+	if _check_save_signature(text) < 0:
+		return false  # прогресс в коде правили вручную
 	var data: Variant = JSON.parse_string(text)
 	if not data is Dictionary or not (data as Dictionary).has("coins"):
 		return false
@@ -1541,19 +1550,61 @@ func save_game() -> void:
 	if file == null:
 		push_error("GameState: не удалось записать сохранение: %s" % error_string(FileAccess.get_open_error()))
 		return
-	file.store_string(JSON.stringify(data, "\t"))
+	var text: String = _sign_save_text(JSON.stringify(data, "\t"))
+	file.store_string(text)
 	file.close()
 	# Переименование атомарно: при сбое во время записи старое сохранение цело
 	var err: Error = DirAccess.rename_absolute(
 		ProjectSettings.globalize_path(TEMP_PATH), ProjectSettings.globalize_path(SAVE_PATH))
 	if err != OK:
 		push_error("GameState: ошибка сохранения: %s" % error_string(err))
+		return
+	var backup := FileAccess.open(BACKUP_PATH, FileAccess.WRITE)
+	if backup != null:
+		backup.store_string(text)
+		backup.close()
+
+
+## Текст сохранения с подписью первым ключом: {"sig":"<sha256>", ...остальное как было}
+static func _sign_save_text(body: String) -> String:
+	if not body.begins_with("{"):
+		return body
+	return SIG_PREFIX + _save_signature(body) + "\"," + body.substr(1)
+
+
+static func _save_signature(body: String) -> String:
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(_SIG_SALT)
+	context.update(body.to_utf8_buffer())
+	return context.finish().hex_encode()
+
+
+## Проверка подписи: 1 — подпись верна, 0 — подписи нет (старое сохранение), -1 — текст правили
+static func _check_save_signature(text: String) -> int:
+	if not text.begins_with(SIG_PREFIX):
+		return 0
+	var sig_end: int = SIG_PREFIX.length() + SIG_LENGTH
+	if text.length() < sig_end + 2 or text.substr(sig_end, 2) != "\",":
+		return -1
+	var signature: String = text.substr(SIG_PREFIX.length(), SIG_LENGTH)
+	var body: String = "{" + text.substr(sig_end + 2)
+	return 1 if _save_signature(body) == signature else -1
 
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var text: String = FileAccess.get_file_as_string(SAVE_PATH)
+	if _check_save_signature(text) < 0:
+		# Сохранение правили вручную — берём копию, если она цела
+		var backup: String = FileAccess.get_file_as_string(BACKUP_PATH) if FileAccess.file_exists(BACKUP_PATH) else ""
+		if _check_save_signature(backup) > 0:
+			push_warning("GameState: подпись сохранения не сходится — загружена резервная копия")
+			text = backup
+		else:
+			push_warning("GameState: подпись сохранения не сходится, резервной копии нет")
+	var parsed: Variant = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_warning("GameState: сохранение повреждено, начинаем заново")
 		DirAccess.rename_absolute(
