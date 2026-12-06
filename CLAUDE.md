@@ -524,3 +524,18 @@ store/screenshots/ (7 шт. 1920×1080, сняты в Godot). version/name 1.0.0
 Hero_Atlas.png — перекраска Characters_Matt по фото (кожа светлее, без бороды и шрама, пышные чёрные волосы, белая рубашка
 с длинными рукавами, тёмно-синие брюки); пересобрать — python3 tools/make_hero_skin.py. trailer_clip: опция skin=<id>.
 
+Онлайн (по интернету): автозагрузка Account (autoload/account.gd) — Supabase (online/online_config.tres: supabase_url,
+anon_key, STUN/TURN): вход по почте кодом (/auth/v1/otp → /auth/v1/verify), ник и player_id (таблица profiles),
+сессия в user://account.cfg; облачное сохранение (таблица saves, код GameState.export_save_code; Account.auto_backup
+из hub.gd раз в 15 мин, Settings.cloud_backup; кнопки в настройках СОХРАНЕНИЕ); online/crash_reporter.gd (флаг
+user://running.flag, лог прошлого запуска → crash_reports, Settings.crash_reports; project.godot file_logging).
+Схема — docs/supabase_schema.sql, инструкция — docs/ONLINE_SETUP.md. Комнаты: online/online_room.gd (OnlineRoom — WebRTC,
+плагин addons/webrtc 1.1.0: macOS + Android arm64; Linux-библиотеки только локально), сигналинг
+online/realtime_channel.gd (Supabase Realtime Broadcast, Phoenix v1), код из 5 знаков; хост — peer 1.
+Net.host_online/join_online, Net.room_code, is_online_room; Net.PROTOCOL = 7 (в _rpc_register — player_id).
+Лобби: вкладки ПО WI-FI / ОНЛАЙН (LobbyPanel._tab). Тест без сервера: tools/validate/online_test.tscn.
+Обвесы: WeaponManager._get_gun_geometry — кончик ствола/верх/низ по вершинам вью-модели (muzzle_position у SMG,
+винтовки, AWM указывал на приклад; вспышка тоже берёт кончик, если muzzle_position дальше 20% длины).
+Звуки: взмах ближнего боя (GameSounds.melee_swings, если у оружия нет fire_sound), шаги по поверхностям
+GameSounds.get_footsteps — метаданные footstep_surface (grass/snow/metal) у коллайдера пола или корня уровня;
+синтез — tools/sfx/make_sfx.py. Сохранение подписано (sha256 + соль, ключ "sig" первым), копия user://save.json.bak.
