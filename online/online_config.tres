@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_cfg")
-supabase_url = ""
+supabase_url = "https://fduppucejpukrkknpzjz.supabase.co"
 anon_key = ""
