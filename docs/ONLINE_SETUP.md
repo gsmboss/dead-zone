@@ -35,6 +35,14 @@ Supabase нужен только для входа и «знакомства» �
 3. Supabase → **Authentication → Emails → SMTP Settings** → Enable custom SMTP → вставь данные Brevo.
 4. **Authentication → Rate Limits** — подними лимит писем (например, 100 в час).
 
+### Гостевой вход (аккаунт без почты при первом запуске)
+1. **Authentication → Sign In / Providers → Allow anonymous sign-ins** — включить. Без этого игра не создаст гостя
+   (в окне ОНЛАЙН будет «ГОСТЕВОЙ ВХОД ВЫКЛЮЧЕН НА СЕРВЕРЕ»), вход по почте работает как раньше.
+2. Привязка почты к гостю приходит письмом **Change Email Address** — в шаблоне тоже нужен код:
+   Subject `Код Dead Zone: {{ .Token }}`, в тексте `{{ .Token }}` (можно взять docs/supabase_email_code.html).
+3. Гости — обычные пользователи с ролью authenticated: таблицы и политики те же, SQL менять не нужно.
+   Ненужные старые гости (is_anonymous) можно чистить в Authentication → Users.
+
 ## 4. Realtime (комнаты)
 Ничего делать не нужно: публичные Broadcast-каналы включены по умолчанию.
 Если в **Realtime → Settings** включено «Allow public access» = off — включи обратно.

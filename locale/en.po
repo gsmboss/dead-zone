@@ -646,8 +646,14 @@ msgstr "SIGN IN: SHELTER → MULTIPLAYER → ONLINE"
 msgid "ВОЙТИ"
 msgstr "JOIN"
 
+msgid "ВОЙТИ В АККАУНТ %s"
+msgstr "SIGN IN TO %s"
+
 msgid "ВОЙТИ ПО КОДУ"
 msgstr "JOIN BY CODE"
+
+msgid "ВОЙТИ ПО ПОЧТЕ"
+msgstr "SIGN IN WITH EMAIL"
 
 msgid "ВОЛНА %d"
 msgstr "WAVE %d"
@@ -1005,6 +1011,12 @@ msgstr "CITY HOSPITAL NO. 1"
 
 msgid "ГОРОДСКАЯ БОЛЬНИЦА №1. НА ДВЕРЯХ ТАБЛИЧКА: «ПРИЁМ ПО ЗАПИСИ». НИЖЕ МАРКЕРОМ: «КУСАЮЩИХ НЕ ПРИНИМАЕМ»."
 msgstr "CITY HOSPITAL NO. 1. A SIGN ON THE DOOR: \"APPOINTMENTS ONLY\". BELOW, IN MARKER: \"NO BITERS ALLOWED\"."
+
+msgid "ГОСТЕВОЙ АККАУНТ"
+msgstr "GUEST ACCOUNT"
+
+msgid "ГОСТЕВОЙ ВХОД ВЫКЛЮЧЕН НА СЕРВЕРЕ (СМ. docs/ONLINE_SETUP.md)"
+msgstr "GUEST SIGN-IN IS DISABLED ON THE SERVER (SEE docs/ONLINE_SETUP.md)"
 
 msgid "ГОТОВО"
 msgstr "DONE"
@@ -1537,6 +1549,9 @@ msgstr "PLAY WITH FRIENDS: \"ONLINE\" BUTTON IN THE SHELTER"
 msgid "ИГРАТЬ"
 msgstr "PLAY"
 
+msgid "ИГРАТЬ БЕЗ ПОЧТЫ"
+msgstr "PLAY WITHOUT EMAIL"
+
 msgid "ИГРАТЬ ВМЕСТЕ"
 msgstr "PLAY TOGETHER"
 
@@ -1563,6 +1578,9 @@ msgstr "I'M WITH YOU"
 
 msgid "ИЗ ТОЛПЫ ПЛЕННЫХ ВЫШЕЛ ХУДОЙ МАЛЬЧИШКА С КРАСНЫМ РЮКЗАКОМ: «ТЫ ЧЕГО ТАК ДОЛГО? Я ТУТ УЖЕ ВСЕМ РАЦИИ ПОЧИНИЛ!»"
 msgstr "A SKINNY KID WITH A RED BACKPACK STEPPED OUT OF THE CROWD OF PRISONERS: \"WHAT TOOK YOU SO LONG? I'VE ALREADY FIXED EVERYONE'S RADIOS HERE!\""
+
+msgid "ИЛИ БЕЗ ПОЧТЫ: НИК И ID СРАЗУ, ПОЧТУ МОЖНО ПРИВЯЗАТЬ ПОТОМ"
+msgstr "OR WITHOUT EMAIL: NICKNAME AND ID RIGHT AWAY, LINK AN EMAIL LATER"
 
 msgid "ИМЯ:"
 msgstr "NAME:"
@@ -3073,6 +3091,9 @@ msgstr "WALK IN FRONT OF THE CAMERA OR PICK AN ANGLE"
 msgid "ПОЧИНЕНО!"
 msgstr "REPAIRED!"
 
+msgid "ПОЧТА ПРИВЯЗАНА — ПРОГРЕСС И ДРУЗЬЯ НЕ ПОТЕРЯЮТСЯ"
+msgstr "EMAIL LINKED — YOUR PROGRESS AND FRIENDS ARE SAFE"
+
 msgid "ПОЧТА → КОД ИЗ ПИСЬМА → НИК. ЗАЙМЁТ МИНУТУ"
 msgstr "EMAIL → CODE FROM THE EMAIL → NICKNAME. TAKES A MINUTE"
 
@@ -3096,6 +3117,15 @@ msgstr "TYOMA IS GIVING THE SHOTS: \"I SAW IRINA DO IT. THREE TIMES.\" GRANNY SH
 
 msgid "ПРИВИВКИ ПОЛУЧИЛ ВЕСЬ ЛАГЕРЬ. ТЕПЕРЬ ОБ ЭТОМ НАДО РАССКАЗАТЬ ОСТАЛЬНЫМ. ЛЕВ СМОТРИТ НА КАРТУ И ТЫЧЕТ ПАЛЬЦЕМ В ЛЕС: ТАМ ВЫШКА."
 msgstr "THE WHOLE CAMP GOT VACCINATED. NOW EVERYONE ELSE NEEDS TO KNOW. LEV LOOKS AT THE MAP AND POKES HIS FINGER AT THE FOREST: THERE IS A TOWER THERE."
+
+msgid "ПРИВЯЖИ ПОЧТУ, ЧТОБЫ НЕ ПОТЕРЯТЬ ID, ДРУЗЕЙ И ОБЛАЧНОЕ СОХРАНЕНИЕ"
+msgstr "LINK AN EMAIL SO YOU DON'T LOSE YOUR ID, FRIENDS AND CLOUD SAVE"
+
+msgid "ПРИВЯЗАТЬ"
+msgstr "LINK"
+
+msgid "ПРИВЯЗАТЬ ПОЧТУ"
+msgstr "LINK EMAIL"
 
 msgid "ПРИДУМАЙ НИК"
 msgstr "CHOOSE A NICKNAME"
@@ -3916,6 +3946,9 @@ msgstr "POINT"
 msgid "ТОЧНО?"
 msgstr "SURE?"
 
+msgid "ТОЧНО? ГОСТЬ ПРОПАДЁТ"
+msgstr "SURE? GUEST WILL BE LOST"
+
 msgid "ТРАССА НА ЮГ. ВЕЧЕР"
 msgstr "ROAD SOUTH. EVENING"
 
@@ -4308,6 +4341,9 @@ msgstr "EDIK CLIMBED DOWN FROM THE ROOF, LAY ON THE SAND AND SAID: \"THE NEXT DI
 
 msgid "ЭПИЛОГ"
 msgstr "EPILOGUE"
+
+msgid "ЭТА ПОЧТА УЖЕ ЕСТЬ В ДРУГОМ АККАУНТЕ"
+msgstr "THIS EMAIL BELONGS TO ANOTHER ACCOUNT"
 
 msgid "ЭТО ТЫ :)"
 msgstr "THAT'S YOU :)"

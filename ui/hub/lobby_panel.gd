@@ -34,6 +34,10 @@ var _code_text: String = ""
 var _nick_text: String = ""
 var _room_text: String = ""
 var _renaming: bool = false
+var _link_email_text: String = ""
+var _link_code_text: String = ""
+## Выход из гостя — второе нажатие (гостевой аккаунт без почты потом не вернуть)
+var _confirm_guest_exit: bool = false
 
 
 const RUST: Color = Color(0.85, 0.42, 0.12)
@@ -61,6 +65,7 @@ func _ready() -> void:
 	_email_text = Account.email
 	if _tab == TAB_ONLINE:
 		Account.refresh_profile()
+		Account.ensure_guest(true)
 	if not Net.is_online() and _tab == TAB_LAN:
 		Net.start_discovery()
 	refresh()
@@ -198,6 +203,7 @@ func _build_menu() -> void:
 		if _tab == TAB_ONLINE:
 			Net.stop_discovery()
 			Account.refresh_profile()
+			Account.ensure_guest(true)
 		else:
 			Net.start_discovery()
 		refresh()))
@@ -364,6 +370,11 @@ func _build_sign_in() -> void:
 	send.disabled = Account.busy
 	send.pressed.connect(func() -> void: Account.request_code(_email_text))
 	content.add_child(send)
+	UIKit.label("ИЛИ БЕЗ ПОЧТЫ: НИК И ID СРАЗУ, ПОЧТУ МОЖНО ПРИВЯЗАТЬ ПОТОМ", 20, content).modulate = UIKit.DIM
+	var guest := UIKit.button("ИГРАТЬ БЕЗ ПОЧТЫ", 26)
+	guest.disabled = Account.busy
+	guest.pressed.connect(func() -> void: Account.sign_in_guest())
+	content.add_child(guest)
 
 
 func _build_code_entry() -> void:
@@ -466,6 +477,8 @@ func _build_rooms() -> void:
 	for part: String in ONLINE_HELP_PARTS:
 		help += UIKit.t(part)
 	UIKit.label(help, 20, content).modulate = UIKit.DIM
+	if Account.is_guest:
+		_build_link_email()
 
 	var account_row := HFlowContainer.new()
 	account_row.add_theme_constant_override(&"h_separation", 10)
@@ -485,12 +498,78 @@ func _build_rooms() -> void:
 		_nick_text = Account.nickname
 		refresh())
 	account_row.add_child(rename)
-	var sign_out := UIKit.button("ВЫЙТИ ИЗ АККАУНТА", 22, 230.0)
+	var exit_text: String = "ВЫЙТИ ИЗ АККАУНТА"
+	if Account.is_guest:
+		exit_text = "ТОЧНО? ГОСТЬ ПРОПАДЁТ" if _confirm_guest_exit else "ВОЙТИ ПО ПОЧТЕ"
+	var sign_out := UIKit.button(exit_text, 22, 230.0)
+	if _confirm_guest_exit:
+		sign_out.modulate = Color(1.0, 0.55, 0.45)
 	sign_out.pressed.connect(func() -> void:
+		if Account.is_guest and not _confirm_guest_exit:
+			_confirm_guest_exit = true
+			refresh()
+			return
+		_confirm_guest_exit = false
 		_code_text = ""
 		_nick_text = ""
 		Account.sign_out())
 	account_row.add_child(sign_out)
+
+
+## Гостевой аккаунт: привязать почту (код из письма) — ник, ID, друзья и облако останутся
+func _build_link_email() -> void:
+	var card := UIKit.card()
+	content.add_child(card)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 10)
+	card.add_child(box)
+	UIKit.label("ГОСТЕВОЙ АККАУНТ", 26, box).modulate = UIKit.ACCENT
+	UIKit.label("ПРИВЯЖИ ПОЧТУ, ЧТОБЫ НЕ ПОТЕРЯТЬ ID, ДРУЗЕЙ И ОБЛАЧНОЕ СОХРАНЕНИЕ", 20, box).modulate = UIKit.DIM
+	if not Account.link_email.is_empty():
+		UIKit.label(UIKit.t("ПИСЬМО ОТПРАВЛЕНО НА %s (ПРОВЕРЬ И «СПАМ»)") % Account.link_email, 20, box) \
+			.modulate = UIKit.DIM
+		var code_edit := _line_edit(_link_code_text, "123456")
+		code_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+		code_edit.max_length = Account.CODE_MAX
+		code_edit.text_changed.connect(func(text: String) -> void: _link_code_text = text)
+		code_edit.text_submitted.connect(func(text: String) -> void: Account.verify_link_code(text))
+		box.add_child(code_edit)
+		var row := HFlowContainer.new()
+		row.add_theme_constant_override(&"h_separation", 10)
+		row.add_theme_constant_override(&"v_separation", 10)
+		box.add_child(row)
+		var confirm := UIKit.button("ПРИВЯЗАТЬ", 24, 230.0)
+		confirm.disabled = Account.busy
+		confirm.pressed.connect(func() -> void: Account.verify_link_code(_link_code_text))
+		row.add_child(confirm)
+		var wait: int = Account.seconds_until_resend()
+		var resend := UIKit.button(UIKit.t("ОТПРАВИТЬ ЕЩЁ РАЗ") if wait <= 0
+			else UIKit.t("ЕЩЁ РАЗ ЧЕРЕЗ %d С") % wait, 22, 230.0)
+		resend.disabled = Account.busy or wait > 0
+		resend.pressed.connect(func() -> void: Account.request_link_code(Account.link_email))
+		row.add_child(resend)
+		var other := UIKit.button("ДРУГАЯ ПОЧТА", 22, 230.0)
+		other.pressed.connect(func() -> void:
+			_link_code_text = ""
+			Account.cancel_link())
+		row.add_child(other)
+		return
+	var mail_edit := _line_edit(_link_email_text, "mail@example.com")
+	mail_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	mail_edit.text_changed.connect(func(text: String) -> void: _link_email_text = text)
+	mail_edit.text_submitted.connect(func(text: String) -> void: Account.request_link_code(text))
+	box.add_child(mail_edit)
+	var send := UIKit.button("ПРИВЯЗАТЬ ПОЧТУ", 24)
+	send.disabled = Account.busy
+	send.pressed.connect(func() -> void: Account.request_link_code(_link_email_text))
+	box.add_child(send)
+	if not Account.link_conflict_email.is_empty():
+		var conflict: String = Account.link_conflict_email
+		var switch := UIKit.button(UIKit.t("ВОЙТИ В АККАУНТ %s") % conflict, 22)
+		switch.modulate = UIKit.ACCENT
+		switch.disabled = Account.busy
+		switch.pressed.connect(func() -> void: Account.switch_to_email(conflict))
+		box.add_child(switch)
 
 
 func _choice_row(title: String, names: PackedStringArray, current: int, on_pick: Callable) -> void:

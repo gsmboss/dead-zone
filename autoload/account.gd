@@ -52,6 +52,18 @@ var _presence_left: float = 5.0
 var _presence_busy: bool = false
 ## На сервере нет друзей/уровня (не выполнен docs/supabase_friends.sql) — не спамим запросами
 var friends_unavailable: bool = false
+## Гостевой аккаунт (анонимный вход Supabase): ник и ID без почты. Почту можно привязать позже
+var is_guest: bool = false
+## Создавать гостя самому, пока игрок не вошёл (после ручного «ВЫЙТИ» — нет)
+var auto_guest: bool = true
+## Привязка почты к гостю: почта, на которую ушёл код (пусто — не ждём кода)
+var link_email: String = ""
+## Почта уже принадлежит другому аккаунту — можно войти в него
+var link_conflict_email: String = ""
+var _guest_attempted: bool = false
+## Префикс ника гостя: Survivor12345 (игрок сменит его в любой момент)
+const GUEST_NICK_PREFIX: String = "Survivor"
+const GUEST_NICK_TRIES: int = 4
 
 
 func _ready() -> void:
@@ -68,6 +80,7 @@ func _ready() -> void:
 	add_child(reporter)
 	GameState.level_changed.connect(func(_level: int) -> void: _presence_left = minf(_presence_left, 1.0))
 	_connect_net.call_deferred()  # Net — следующая автозагрузка, к этому моменту её ещё нет
+	ensure_guest.call_deferred()  # первый запуск — сразу свой аккаунт, без почты
 
 
 func _connect_net() -> void:
@@ -302,6 +315,138 @@ static func filter_nickname(value: String) -> String:
 	return result.left(NICK_MAX)
 
 
+# ---------- Гостевой аккаунт ----------
+
+## Создать гостя, если игрок ещё не вошёл (раз за запуск; молча — без сети просто позже).
+## retry — попробовать снова (окно онлайна открыли после неудачи при запуске)
+func ensure_guest(retry: bool = false) -> void:
+	if (_guest_attempted and not retry) or not auto_guest or state != State.SIGNED_OUT or busy or not is_configured():
+		return
+	_guest_attempted = true
+	await sign_in_guest(true)
+
+
+## Гостевой вход: анонимный пользователь Supabase + профиль с ником Survivor<число>.
+## silent — без сообщений игроку (автоматически при запуске)
+func sign_in_guest(silent: bool = false) -> void:
+	if busy or not is_configured():
+		if not silent:
+			_check_configured()
+		return
+	busy = true
+	changed.emit()
+	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/auth/v1/signup", {"data": {}}, false)
+	if int(reply["code"]) != 200 or not reply["data"] is Dictionary \
+			or str((reply["data"] as Dictionary).get("access_token", "")).is_empty():
+		busy = false
+		if silent:
+			push_warning("Account: гостевой вход не удался: %s" % reply["error"])
+		else:
+			message.emit(reply["error"])
+		changed.emit()
+		return
+	auto_guest = true
+	_apply_session(reply["data"])
+	await _load_profile(silent)
+	if state == State.NEED_NICKNAME and nickname.is_empty():
+		await _create_guest_profile()
+	busy = false
+	if state == State.READY and not silent:
+		message.emit(UIKit.t("ГОТОВО! ТВОЙ ID: %d") % player_id)
+	changed.emit()
+
+
+## Профиль гостя: ник со случайным числом, занят — другое число
+func _create_guest_profile() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in GUEST_NICK_TRIES:
+		var guest_nick: String = "%s%d" % [GUEST_NICK_PREFIX, rng.randi_range(1000, 99999)]
+		var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/rest/v1/profiles?" + PROFILE_FIELDS,
+			{"id": user_id, "nickname": guest_nick}, true, ["Prefer: return=representation"])
+		if int(reply["code"]) in [200, 201] and reply["data"] is Array and not (reply["data"] as Array).is_empty():
+			_apply_profile((reply["data"] as Array)[0])
+			return
+		if int(reply["code"]) != 409:
+			push_warning("Account: профиль гостя не создан: %s" % reply["error"])
+			return
+
+
+## Привязать почту к гостю, шаг 1: код на почту (письмо «смена почты» Supabase)
+func request_link_code(new_email: String) -> void:
+	new_email = new_email.strip_edges().to_lower()
+	if busy or not _check_configured() or not is_guest or state != State.READY:
+		return
+	if _email_regex.search(new_email) == null:
+		message.emit(UIKit.t("НЕВЕРНАЯ ПОЧТА"))
+		return
+	if new_email == link_email and seconds_until_resend() > 0:
+		message.emit(UIKit.t("ПОДОЖДИ %d С И ОТПРАВЬ ЕЩЁ РАЗ") % seconds_until_resend())
+		return
+	busy = true
+	link_conflict_email = ""
+	changed.emit()
+	if not await ensure_session():
+		busy = false
+		changed.emit()
+		return
+	var reply: Dictionary = await _call(HTTPClient.METHOD_PUT, "/auth/v1/user", {"email": new_email}, true)
+	busy = false
+	if int(reply["code"]) == 200:
+		link_email = new_email
+		_code_sent_at = Time.get_ticks_msec() / 1000.0
+		_save()
+		message.emit(UIKit.t("КОД ОТПРАВЛЕН НА %s") % new_email)
+	elif _auth_error_code(reply) in ["email_exists", "user_already_exists"] or int(reply["code"]) == 422 \
+			and str(reply["data"]).to_lower().contains("already"):
+		link_conflict_email = new_email
+		message.emit(UIKit.t("ЭТА ПОЧТА УЖЕ ЕСТЬ В ДРУГОМ АККАУНТЕ"))
+	else:
+		message.emit(reply["error"])
+	changed.emit()
+
+
+## Привязать почту, шаг 2: код из письма. Гость становится обычным аккаунтом (ник и ID те же)
+func verify_link_code(code: String) -> void:
+	code = code.strip_edges().replace(" ", "")
+	if busy or not _check_configured() or link_email.is_empty():
+		return
+	if code.length() < CODE_MIN or code.length() > CODE_MAX or not code.is_valid_int():
+		message.emit(UIKit.t("КОД — ЭТО %d ЦИФР ИЗ ПИСЬМА (ИЛИ ВСТАВЬ ССЫЛКУ ИЗ ПИСЬМА)") % CODE_MIN)
+		return
+	busy = true
+	changed.emit()
+	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/auth/v1/verify",
+		{"type": "email_change", "email": link_email, "token": code}, false)
+	busy = false
+	if int(reply["code"]) == 200:
+		if reply["data"] is Dictionary and not str((reply["data"] as Dictionary).get("access_token", "")).is_empty():
+			_apply_session(reply["data"])
+		email = link_email
+		link_email = ""
+		is_guest = false
+		_save()
+		message.emit(UIKit.t("ПОЧТА ПРИВЯЗАНА — ПРОГРЕСС И ДРУЗЬЯ НЕ ПОТЕРЯЮТСЯ"))
+	else:
+		message.emit(reply["error"])
+	changed.emit()
+
+
+func cancel_link() -> void:
+	link_email = ""
+	link_conflict_email = ""
+	_save()
+	changed.emit()
+
+
+## Почта занята другим аккаунтом — выйти из гостя и войти в тот (код придёт на почту)
+func switch_to_email(target_email: String) -> void:
+	if busy:
+		return
+	sign_out()
+	await request_code(target_email)
+
+
 ## Ввести другую почту (после отправки кода)
 func change_email() -> void:
 	if state == State.CODE_SENT:
@@ -317,6 +462,10 @@ func sign_out() -> void:
 	state = State.SIGNED_OUT
 	nickname = ""
 	player_id = 0
+	is_guest = false
+	auto_guest = false  # вышел сам — гостя заново не создаём (есть кнопка «ИГРАТЬ БЕЗ ПОЧТЫ»)
+	link_email = ""
+	link_conflict_email = ""
 	_save()
 	changed.emit()
 
@@ -459,6 +608,14 @@ func _send_presence() -> void:
 
 
 ## Код ошибки PostgREST/Postgres из ответа ("" — нет)
+## Код ошибки входа (GoTrue отвечает error_code, старые версии — code)
+func _auth_error_code(reply: Dictionary) -> String:
+	var data: Variant = reply.get("data")
+	if not data is Dictionary:
+		return ""
+	return str((data as Dictionary).get("error_code", (data as Dictionary).get("code", "")))
+
+
 func _reply_code(reply: Dictionary) -> String:
 	var data: Variant = reply.get("data")
 	return str((data as Dictionary).get("code", "")) if data is Dictionary else ""
@@ -537,16 +694,18 @@ func _check_configured() -> bool:
 	return false
 
 
-func _load_profile() -> void:
+func _load_profile(silent: bool = false) -> void:
 	var reply: Dictionary = await _call(HTTPClient.METHOD_GET,
 		"/rest/v1/profiles?select=nickname,player_id&id=eq." + user_id.uri_encode(), null, true)
 	if int(reply["code"]) != 200 or not reply["data"] is Array:
-		message.emit(reply["error"])
+		if not silent:
+			message.emit(reply["error"])
 		return
 	var rows: Array = reply["data"]
 	if rows.is_empty():
 		state = State.NEED_NICKNAME
-		message.emit(UIKit.t("ПРИДУМАЙ НИК"))
+		if not is_guest and not silent:
+			message.emit(UIKit.t("ПРИДУМАЙ НИК"))
 	else:
 		_apply_profile(rows[0])
 	_save()
@@ -576,6 +735,7 @@ func _apply_session(data: Dictionary) -> void:
 	var user: Variant = data.get("user")
 	if user is Dictionary:
 		user_id = str((user as Dictionary).get("id", user_id))
+		is_guest = bool((user as Dictionary).get("is_anonymous", false))
 		var user_email: String = str((user as Dictionary).get("email", ""))
 		if not user_email.is_empty():
 			email = user_email
@@ -628,6 +788,10 @@ func _error_text(code: int, data: Variant) -> String:
 	if data is Dictionary:
 		error_code = str((data as Dictionary).get("error_code", (data as Dictionary).get("code", "")))
 		details = str((data as Dictionary).get("msg", (data as Dictionary).get("message", "")))
+	if error_code == "anonymous_provider_disabled":
+		return UIKit.t("ГОСТЕВОЙ ВХОД ВЫКЛЮЧЕН НА СЕРВЕРЕ (СМ. docs/ONLINE_SETUP.md)")
+	if error_code == "email_exists" or error_code == "user_already_exists":
+		return UIKit.t("ЭТА ПОЧТА УЖЕ ЕСТЬ В ДРУГОМ АККАУНТЕ")
 	if error_code == "over_email_send_rate_limit":
 		return UIKit.t("СЕРВЕР ИСЧЕРПАЛ ЛИМИТ ПИСЕМ — ПОПРОБУЙ ЧЕРЕЗ ЧАС")
 	if code == 429 or error_code == "over_request_rate_limit":
@@ -653,6 +817,9 @@ func _save() -> void:
 	file.set_value("session", "access_token", _access_token)
 	file.set_value("session", "expires_at", _expires_at)
 	file.set_value("cloud", "last_backup", _last_backup)
+	file.set_value("account", "is_guest", is_guest)
+	file.set_value("account", "auto_guest", auto_guest)
+	file.set_value("account", "link_email", link_email)
 	var err: Error = file.save(SAVE_PATH)
 	if err != OK:
 		push_warning("Account: не удалось сохранить %s (%s)" % [SAVE_PATH, error_string(err)])
@@ -670,6 +837,9 @@ func _load() -> void:
 	_access_token = str(file.get_value("session", "access_token", ""))
 	_expires_at = int(file.get_value("session", "expires_at", 0))
 	_last_backup = int(file.get_value("cloud", "last_backup", 0))
+	is_guest = bool(file.get_value("account", "is_guest", false))
+	auto_guest = bool(file.get_value("account", "auto_guest", true))
+	link_email = str(file.get_value("account", "link_email", ""))
 	var saved: int = int(file.get_value("account", "state", State.SIGNED_OUT))
 	if not _refresh_token.is_empty() and not user_id.is_empty():
 		state = State.READY if is_valid_nickname(nickname) else State.NEED_NICKNAME

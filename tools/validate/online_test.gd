@@ -11,6 +11,7 @@ func _ready() -> void:
 	_check_nicknames()
 	_check_levels()
 	_check_magic_link()
+	_check_guest()
 	_check_realtime_parsing()
 	_check_gun_geometry()
 	_check_save_signature()
@@ -79,6 +80,32 @@ func _check_levels() -> void:
 		_fail("награда за уровни: %s, монет %d вместо %d" % [str(levels), GameState.coins, expected])
 	GameState.xp = saved_xp
 	GameState.coins = saved_coins
+
+
+## Гость: флаг из ответа сервера и ник гостя по правилам
+func _check_guest() -> void:
+	var saved: Array = [Account.state, Account.user_id, Account.is_guest, Account._access_token,
+		Account._refresh_token, Account._expires_at, Account.nickname]
+	Account._apply_session({"access_token": "a", "refresh_token": "r", "expires_in": 3600,
+		"user": {"id": "u1", "is_anonymous": true}})
+	if not Account.is_guest or Account.user_id != "u1":
+		_fail("гость: is_anonymous не распознан")
+	Account._apply_session({"access_token": "a", "refresh_token": "r", "user": {"id": "u1", "is_anonymous": false,
+		"email": "x@y.zz"}})
+	if Account.is_guest:
+		_fail("гость: после привязки почты остался гостем")
+	for number: int in [1000, 99999]:
+		if not Account.is_valid_nickname("%s%d" % [Account.GUEST_NICK_PREFIX, number]):
+			_fail("гость: ник %s%d не проходит правила" % [Account.GUEST_NICK_PREFIX, number])
+	Account.state = saved[0]
+	Account.user_id = saved[1]
+	Account.is_guest = saved[2]
+	Account._access_token = saved[3]
+	Account._refresh_token = saved[4]
+	Account._expires_at = saved[5]
+	Account.nickname = saved[6]
+	Account._save()
+	print("ok: гостевой аккаунт")
 
 
 func _check_magic_link() -> void:

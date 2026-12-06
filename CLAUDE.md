@@ -564,3 +564,9 @@ PlayerBody.get_muzzle_position — трассеры от 3-го лица.
 reload — затемнение при смене сцены; GameState.start_mission, MissionHUD, GameMenus).
 Серии убийств: MissionManager (STREAK_WINDOW 3 с, пороги STREAK_STEPS — «СЕРИЯ ×N», очки, событие kill_streak = 25 XP,
 рекорд best_streak → достижения kill_streak_10/25), «Лучшая серия» в итогах.
+Гостевой аккаунт: Account.ensure_guest (при запуске, call_deferred; повтор — открыли ОНЛАЙН) → sign_in_guest: POST /auth/v1/signup
+{"data":{}} (анонимный вход Supabase, включить Allow anonymous sign-ins), профиль Survivor<1000–99999> (занят — другое число),
+is_guest из user.is_anonymous. auto_guest = false после ручного «ВЫЙТИ» (в форме входа есть «ИГРАТЬ БЕЗ ПОЧТЫ»). Привязка почты:
+request_link_code → PUT /auth/v1/user {email} (письмо Change Email Address с {{ .Token }}), verify_link_code → /auth/v1/verify
+type email_change; почта занята (email_exists) → link_conflict_email, кнопка «ВОЙТИ В АККАУНТ …» (switch_to_email). LobbyPanel:
+карточка ГОСТЕВОЙ АККАУНТ (_build_link_email), выход гостя — второе нажатие «ТОЧНО? ГОСТЬ ПРОПАДЁТ».
