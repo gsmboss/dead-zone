@@ -32,6 +32,7 @@ func _ready() -> void:
 	sky_title.name = "SkyTitle"
 	add_child(sky_title)
 	_play_intro.call_deferred()
+	Account.auto_backup()  # копия прогресса в облако (с аккаунтом, не чаще раза в 15 мин)
 
 
 func _spawn_yard_and_camp() -> void:

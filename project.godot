@@ -8,15 +8,19 @@
 
 config_version=5
 
+[admob]
+
+general/android/app_id="ca-app-pub-5010684167263731~1270406484"
+
 [application]
 
 config/name="Dead Zone"
 run/main_scene="res://boot/boot.tscn"
-config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.png"
+config/quit_on_go_back=false
+config/features=PackedStringArray("4.5", "Mobile")
 boot_splash/bg_color=Color(0.024, 0.09, 0.17, 1)
 boot_splash/image="res://ui/splash/salamanderlab.png"
-config/quit_on_go_back=false
+config/icon="res://icon.png"
 
 [audio]
 
@@ -35,21 +39,29 @@ Net="*res://autoload/net.gd"
 Ads="*res://autoload/ads.gd"
 Reminders="*res://autoload/reminders.gd"
 
+[debug]
+
+file_logging/enable_file_logging=true
+
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/deadzone_export/plugin.cfg", "res://addons/NotificationSchedulerPlugin/plugin.cfg")
+
 [input_devices]
 
-pointing/emulate_touch_from_mouse=true
 sensors/enable_gyroscope=true
+pointing/emulate_touch_from_mouse=true
 
 [internationalization]
 
-locale/fallback="ru"
 locale/translations=PackedStringArray("res://locale/en.po")
+locale/fallback="ru"
 
 [physics]
 
@@ -59,13 +71,5 @@ locale/translations=PackedStringArray("res://locale/en.po")
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
-textures/vram_compression/compress_with_gpu=false
 textures/vram_compression/import_etc2_astc=true
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/deadzone_export/plugin.cfg", "res://addons/NotificationSchedulerPlugin/plugin.cfg")
-
-[admob]
-
-general/android/app_id="ca-app-pub-5010684167263731~1270406484"
+textures/vram_compression/compress_with_gpu=false

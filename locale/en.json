@@ -1396,5 +1396,15 @@
  "СОЕДИНЯЕМСЯ…": "CONNECTING…",
  "СОЗДАЁМ КОМНАТУ…": "CREATING ROOM…",
  "СОЗДАТЬ КОМНАТУ": "CREATE ROOM",
- "ТЫ: %s  •  ID %d": "YOU: %s  •  ID %d"
+ "ТЫ: %s  •  ID %d": "YOU: %s  •  ID %d",
+ "АВТОКОПИЯ В ОБЛАКО": "AUTO CLOUD BACKUP",
+ "АККАУНТ: %s": "ACCOUNT: %s",
+ "В ОБЛАКЕ ПОКА ПУСТО": "NOTHING IN THE CLOUD YET",
+ "В ОБЛАКЕ: %s МОНЕТ, %s UTC. ТЕКУЩИЙ ПРОГРЕСС БУДЕТ ЗАМЕНЁН — НАЖМИ ЕЩЁ РАЗ": "IN THE CLOUD: %s COINS, %s UTC. YOUR CURRENT PROGRESS WILL BE REPLACED — TAP AGAIN",
+ "ВОЙДИ В АККАУНТ: УБЕЖИЩЕ → ПО СЕТИ → ОНЛАЙН": "SIGN IN: SHELTER → MULTIPLAYER → ONLINE",
+ "ЗАГРУЗИТЬ ИЗ ОБЛАКА": "LOAD FROM CLOUD",
+ "ОБЛАКО": "CLOUD",
+ "ОТПРАВЛЯТЬ ОТЧЁТ, ЕСЛИ ИГРА УПАЛА": "SEND A REPORT IF THE GAME CRASHES",
+ "ПРОГРЕСС СОХРАНЁН В ОБЛАКЕ": "PROGRESS SAVED TO THE CLOUD",
+ "СОХРАНИТЬ В ОБЛАКО": "SAVE TO CLOUD"
 }

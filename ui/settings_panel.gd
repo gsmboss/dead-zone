@@ -30,6 +30,9 @@ const SAVE_CODE_HINT: String = "КОД СОХРАНЕНИЯ — ВЕСЬ ТВО�
 var _save_status: Label
 var _code_edit: LineEdit
 var _import_armed: bool = false
+var _cloud_status: Label
+## Облачное сохранение, показанное после первого нажатия «ЗАГРУЗИТЬ ИЗ ОБЛАКА»
+var _cloud_save: Dictionary = {}
 
 
 func _build_content() -> void:
@@ -193,6 +196,7 @@ func _build_story() -> void:
 	_toggle("ОЗВУЧКА КАТ-СЦЕН", &"voice_cutscenes")
 	_toggle("ГОЛОСА ВЫЖИВШИХ В УБЕЖИЩЕ", &"voice_camp")
 	_toggle("НАПОМИНАНИЯ (УВЕДОМЛЕНИЯ)", &"notifications")
+	_toggle("ОТПРАВЛЯТЬ ОТЧЁТ, ЕСЛИ ИГРА УПАЛА", &"crash_reports")
 	_slider("ГРОМКОСТЬ ГОЛОСОВ", &"voice_volume", 0.0, 1.0, 0.05, _percent)
 	var language: String = "РУССКИЙ" if VoiceOver.is_russian() else "АНГЛИЙСКИЙ"
 	var voice_hint := UIKit.label(UIKit.t("ЯЗЫК ОЗВУЧКИ: %s (КАК В ТЕЛЕФОНЕ)%s") % [UIKit.t(language),
@@ -222,6 +226,7 @@ func _build_language() -> void:
 
 ## Перенос прогресса на другой телефон: код сохранения (сжатый прогресс) через буфер обмена
 func _build_save() -> void:
+	_build_cloud()
 	var info := UIKit.label(SAVE_CODE_HINT, 20, content)
 	info.modulate = UIKit.DIM
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -253,6 +258,77 @@ func _build_save() -> void:
 	load_button.size_flags_horizontal = SIZE_EXPAND_FILL
 	load_button.pressed.connect(_on_import_save_code)
 	row.add_child(load_button)
+
+
+## Облако (аккаунт из «ПО СЕТИ → ОНЛАЙН»): сохранить сейчас, загрузить (в убежище, в два нажатия)
+func _build_cloud() -> void:
+	UIKit.label("ОБЛАКО", 24, content).modulate = UIKit.ACCENT
+	_cloud_status = UIKit.label("", 20, content)
+	_cloud_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if not Account.is_configured():
+		_cloud_status.text = UIKit.t("ОНЛАЙН НЕ НАСТРОЕН")
+		_cloud_status.modulate = UIKit.DIM
+		return
+	if not Account.is_signed_in():
+		_cloud_status.text = UIKit.t("ВОЙДИ В АККАУНТ: УБЕЖИЩЕ → ПО СЕТИ → ОНЛАЙН")
+		_cloud_status.modulate = UIKit.DIM
+		return
+	_cloud_status.text = UIKit.t("АККАУНТ: %s") % Account.get_display_name()
+	_cloud_status.modulate = UIKit.GOOD
+	_toggle("АВТОКОПИЯ В ОБЛАКО", &"cloud_backup")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	content.add_child(row)
+	var upload := UIKit.button("СОХРАНИТЬ В ОБЛАКО", 22)
+	upload.size_flags_horizontal = SIZE_EXPAND_FILL
+	upload.pressed.connect(_on_cloud_upload)
+	row.add_child(upload)
+	if get_tree().get_first_node_in_group(&"hub_hud") != null:
+		var download := UIKit.button("ЗАГРУЗИТЬ ИЗ ОБЛАКА", 22)
+		download.size_flags_horizontal = SIZE_EXPAND_FILL
+		download.pressed.connect(_on_cloud_download)
+		row.add_child(download)
+
+
+func _set_cloud_status(text: String, color: Color) -> void:
+	if _cloud_status != null and is_instance_valid(_cloud_status):
+		_cloud_status.text = text
+		_cloud_status.modulate = color
+
+
+func _on_cloud_upload() -> void:
+	_set_cloud_status(UIKit.t("ПОДОЖДИ…"), UIKit.DIM)
+	var error: String = await Account.upload_save()
+	if error.is_empty():
+		Sfx.play_2d(Sfx.sounds.ui_confirm, -4.0, 1.0, 0.0)
+		_set_cloud_status(UIKit.t("ПРОГРЕСС СОХРАНЁН В ОБЛАКЕ"), UIKit.GOOD)
+	else:
+		Sfx.error()
+		_set_cloud_status(error, Color(1.0, 0.5, 0.4))
+
+
+## Первое нажатие — показать, что в облаке, второе — загрузить
+func _on_cloud_download() -> void:
+	if _cloud_save.is_empty():
+		_set_cloud_status(UIKit.t("ПОДОЖДИ…"), UIKit.DIM)
+		var found: Dictionary = await Account.fetch_save()
+		if found.has("error"):
+			Sfx.error()
+			_set_cloud_status(str(found["error"]), Color(1.0, 0.5, 0.4))
+			return
+		_cloud_save = found
+		var when: String = str(found.get("updated_at", "")).left(16).replace("T", " ")
+		_set_cloud_status(UIKit.t("В ОБЛАКЕ: %s МОНЕТ, %s UTC. ТЕКУЩИЙ ПРОГРЕСС БУДЕТ ЗАМЕНЁН — НАЖМИ ЕЩЁ РАЗ")
+			% [int(found.get("coins", 0)), when], UIKit.ACCENT)
+		return
+	var code: String = str(_cloud_save.get("code", ""))
+	_cloud_save = {}
+	if not GameState.import_save_code(code):
+		Sfx.error()
+		_set_cloud_status(UIKit.t("КОД НЕ ПОДХОДИТ: ПРОВЕРЬ, ЧТО СКОПИРОВАН ЦЕЛИКОМ"), Color(1.0, 0.5, 0.4))
+		return
+	Sfx.play_2d(Sfx.sounds.purchase, -2.0, 1.0, 0.0)
+	get_tree().reload_current_scene.call_deferred()
 
 
 func _on_copy_save_code() -> void:

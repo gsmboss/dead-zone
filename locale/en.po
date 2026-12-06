@@ -232,11 +232,17 @@ msgstr "AUTO — SAME AS THE PHONE. IN THE SHELTER EVERYTHING SWITCHES INSTANTLY
 msgid "АВТО: ПОДБИРАЕТСЯ ПОД ТЕЛЕФОН И САМО СНИЖАЕТСЯ, ЕСЛИ ИГРА ТОРМОЗИТ"
 msgstr "AUTO: FITS YOUR PHONE AND LOWERS ITSELF IF THE GAME LAGS"
 
+msgid "АВТОКОПИЯ В ОБЛАКО"
+msgstr "AUTO CLOUD BACKUP"
+
 msgid "АВТООГОНЬ ПРИ НАВЕДЕНИИ"
 msgstr "AUTO-FIRE ON TARGET"
 
 msgid "АВТОСАЛОН"
 msgstr "CAR DEALERSHIP"
+
+msgid "АККАУНТ: %s"
+msgstr "ACCOUNT: %s"
 
 msgid "АНГЛИЙСКИЙ"
 msgstr "ENGLISH"
@@ -463,6 +469,12 @@ msgstr "A FAMILY HAS BEEN HOLED UP IN THE STORE FOR FIVE DAYS: A FATHER AND TWO 
 msgid "В НИКЕ — ТОЛЬКО БУКВЫ, ЦИФРЫ И _"
 msgstr "NICKNAME: LETTERS, DIGITS AND _ ONLY"
 
+msgid "В ОБЛАКЕ ПОКА ПУСТО"
+msgstr "NOTHING IN THE CLOUD YET"
+
+msgid "В ОБЛАКЕ: %s МОНЕТ, %s UTC. ТЕКУЩИЙ ПРОГРЕСС БУДЕТ ЗАМЕНЁН — НАЖМИ ЕЩЁ РАЗ"
+msgstr "IN THE CLOUD: %s COINS, %s UTC. YOUR CURRENT PROGRESS WILL BE REPLACED — TAP AGAIN"
+
 msgid "В ПРОМЗОНЕ ЕСТЬ ХЛАДОКОМБИНАТ №3. ТАМ СТОЯТ ПРОМЫШЛЕННЫЕ ХОЛОДИЛЬНИКИ, КОТОРЫЕ ДЕНИС ГОТОВ РАЗОБРАТЬ НА БЛОКИ И СОБРАТЬ ЗАНОВО. ГЛАЗА У НЕГО ПРИ ЭТОМ ГОРЯТ."
 msgstr "THERE IS COLD STORAGE PLANT NO. 3 IN THE INDUSTRIAL ZONE. IT HAS INDUSTRIAL FREEZERS DENIS IS READY TO TAKE APART AND PUT BACK TOGETHER. HIS EYES LIGHT UP WHEN HE SAYS IT."
 
@@ -588,6 +600,9 @@ msgstr "RESPAWN IN %d"
 
 msgid "ВОЙ ИДЁТ С ВЕРШИНЫ ПЕРЕВАЛА. ТАМ, НА СТАРОЙ ТУРБАЗЕ, ЖИВЁТ ПАСТУХ: РОСТОМ С ДВА ЧЕЛОВЕКА, БЛЕДНЫЙ, КАК СНЕГ, С ГОЛОСОМ, ОТ КОТОРОГО ДРОЖАТ СТЁКЛА."
 msgstr "THE HOWL COMES FROM THE TOP OF THE PASS. THERE, AT AN OLD HIKERS' LODGE, LIVES THE SHEPHERD: TWICE A MAN'S HEIGHT, PALE AS SNOW, WITH A VOICE THAT RATTLES WINDOWS."
+
+msgid "ВОЙДИ В АККАУНТ: УБЕЖИЩЕ → ПО СЕТИ → ОНЛАЙН"
+msgstr "SIGN IN: SHELTER → MULTIPLAYER → ONLINE"
 
 msgid "ВОЙТИ"
 msgstr "JOIN"
@@ -1293,6 +1308,9 @@ msgstr "TOMORROW — THE BRIDGE"
 
 msgid "ЗАГРУЗИТЬ"
 msgstr "LOAD"
+
+msgid "ЗАГРУЗИТЬ ИЗ ОБЛАКА"
+msgstr "LOAD FROM CLOUD"
 
 msgid "ЗАГРУЗИТЬ КОД МОЖНО ТОЛЬКО В УБЕЖИЩЕ"
 msgstr "A CODE CAN ONLY BE LOADED IN THE SHELTER"
@@ -2488,6 +2506,9 @@ msgstr "AIM BY TILTING THE PHONE"
 msgid "ОБЛЁТ"
 msgstr "ORBIT"
 
+msgid "ОБЛАКО"
+msgstr "CLOUD"
+
 msgid "ОБОРОНА"
 msgstr "DEFENSE"
 
@@ -2592,6 +2613,9 @@ msgstr "WE SAIL AT DAWN. PALYCH WILL GUIDE THE SHIP PAST THE REEFS IN HIS BOAT. 
 
 msgid "ОТПРАВИТЬ ЕЩЁ РАЗ"
 msgstr "RESEND"
+
+msgid "ОТПРАВЛЯТЬ ОТЧЁТ, ЕСЛИ ИГРА УПАЛА"
+msgstr "SEND A REPORT IF THE GAME CRASHES"
 
 msgid "ОХОТА"
 msgstr "HUNT"
@@ -2961,6 +2985,9 @@ msgstr "FOOD: %d CRATES"
 
 msgid "ПРОГРАММА: КОНКУРС НА САМЫЙ КРЕПКИЙ КОФЕ, ТАНЦЫ, ГИТАРА ВЕРЫ И САЛЮТ ИЗ СИГНАЛЬНЫХ РАКЕТ. ПРО САЛЮТ ПОДУМАЛИ НЕ ВСЕ."
 msgstr "THE PROGRAM: A STRONGEST-COFFEE CONTEST, DANCING, VERA'S GUITAR AND FIREWORKS MADE FROM SIGNAL FLARES. NOT EVERYONE THOUGHT THE FIREWORKS THROUGH."
+
+msgid "ПРОГРЕСС СОХРАНЁН В ОБЛАКЕ"
+msgstr "PROGRESS SAVED TO THE CLOUD"
 
 msgid "ПРОДЕРЖИСЬ %s • УБИТО %d"
 msgstr "SURVIVE %s • KILLS %d"
@@ -3438,6 +3465,9 @@ msgstr "SAVE"
 
 msgid "СОХРАНИТЬ"
 msgstr "SAVE"
+
+msgid "СОХРАНИТЬ В ОБЛАКО"
+msgstr "SAVE TO CLOUD"
 
 msgid "СОЦСЕТИ"
 msgstr "SOCIAL"

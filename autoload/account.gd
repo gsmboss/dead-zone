@@ -4,6 +4,8 @@ extends Node
 ## Сервер — Supabase (бесплатный план): Auth (код из письма), таблица profiles (ник, player_id),
 ## настройки — online/online_config.tres, схема — online/supabase_schema.sql, инструкция — docs/ONLINE_SETUP.md.
 ## Сессия (refresh token) хранится в user://account.cfg — повторно входить не нужно.
+## Облачное сохранение: таблица saves (код сохранения GameState.export_save_code), авто — при входе
+## в убежище не чаще AUTO_BACKUP_INTERVAL. Отчёты о сбоях — CrashReporter (таблица crash_reports).
 
 signal changed
 ## Ошибка или подсказка для окна (уже переведённый текст)
@@ -22,6 +24,8 @@ const CODE_MIN: int = 6
 const CODE_MAX: int = 10
 ## Повторная отправка кода — не чаще (у Supabase лимит писем)
 const RESEND_COOLDOWN: float = 60.0
+## Автокопия прогресса в облако — не чаще, секунд
+const AUTO_BACKUP_INTERVAL: int = 15 * 60
 
 var config: OnlineConfig
 var state: State = State.SIGNED_OUT
@@ -38,6 +42,7 @@ var _expires_at: int = 0
 var _code_sent_at: float = -1000.0
 var _nick_regex: RegEx
 var _email_regex: RegEx
+var _last_backup: int = 0
 
 
 func _ready() -> void:
@@ -49,6 +54,9 @@ func _ready() -> void:
 	_nick_regex = RegEx.create_from_string("^[A-Za-zА-Яа-яЁё0-9_]+$")
 	_email_regex = RegEx.create_from_string("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 	_load()
+	var reporter: Node = (load("res://online/crash_reporter.gd") as GDScript).new()
+	reporter.name = "CrashReporter"
+	add_child(reporter)
 
 
 # ---------- Состояние ----------
@@ -223,6 +231,62 @@ func refresh_profile() -> void:
 	changed.emit()
 
 
+# ---------- Облачное сохранение ----------
+
+## Сохранить прогресс в облако. Пустая строка — успех, иначе текст ошибки
+func upload_save() -> String:
+	if not is_signed_in():
+		return UIKit.t("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")
+	var code: String = GameState.export_save_code()
+	if code.is_empty():
+		return UIKit.t("НЕ УДАЛОСЬ СОБРАТЬ КОД")
+	if not await ensure_session():
+		return UIKit.t("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")
+	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/rest/v1/saves?on_conflict=user_id",
+		{"user_id": user_id, "code": code, "coins": GameState.coins,
+			"updated_at": Time.get_datetime_string_from_system(true) + "Z"},
+		true, ["Prefer: resolution=merge-duplicates,return=minimal"])
+	if int(reply["code"]) in [200, 201, 204]:
+		_last_backup = int(Time.get_unix_time_from_system())
+		_save()
+		return ""
+	return reply["error"]
+
+
+## Прочитать облачное сохранение: {code, coins, updated_at} или {error}
+func fetch_save() -> Dictionary:
+	if not is_signed_in():
+		return {"error": UIKit.t("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")}
+	if not await ensure_session():
+		return {"error": UIKit.t("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")}
+	var reply: Dictionary = await _call(HTTPClient.METHOD_GET,
+		"/rest/v1/saves?select=code,coins,updated_at&user_id=eq." + user_id.uri_encode(), null, true)
+	if int(reply["code"]) != 200 or not reply["data"] is Array:
+		return {"error": reply["error"]}
+	var rows: Array = reply["data"]
+	if rows.is_empty() or not rows[0] is Dictionary:
+		return {"error": UIKit.t("В ОБЛАКЕ ПОКА ПУСТО")}
+	return rows[0]
+
+
+## Тихая автокопия (убежище): только с аккаунтом, не чаще AUTO_BACKUP_INTERVAL
+func auto_backup() -> void:
+	if not is_signed_in() or busy or not is_configured() or not Settings.cloud_backup:
+		return
+	if int(Time.get_unix_time_from_system()) - _last_backup < AUTO_BACKUP_INTERVAL:
+		return
+	_last_backup = int(Time.get_unix_time_from_system())  # не повторять при ошибке сети сразу же
+	var error: String = await upload_save()
+	if not error.is_empty():
+		push_warning("Account: автокопия в облако не удалась: %s" % error)
+
+
+## Запрос к серверу для своих (CrashReporter): тот же ключ и токен
+func call_api(method: HTTPClient.Method, path: String, body: Variant, auth: bool,
+		extra_headers: PackedStringArray = PackedStringArray()) -> Dictionary:
+	return await _call(method, path, body, auth, extra_headers)
+
+
 # ---------- Внутреннее ----------
 
 func _check_configured() -> bool:
@@ -335,6 +399,7 @@ func _save() -> void:
 	file.set_value("session", "refresh_token", _refresh_token)
 	file.set_value("session", "access_token", _access_token)
 	file.set_value("session", "expires_at", _expires_at)
+	file.set_value("cloud", "last_backup", _last_backup)
 	var err: Error = file.save(SAVE_PATH)
 	if err != OK:
 		push_warning("Account: не удалось сохранить %s (%s)" % [SAVE_PATH, error_string(err)])
@@ -351,6 +416,7 @@ func _load() -> void:
 	_refresh_token = str(file.get_value("session", "refresh_token", ""))
 	_access_token = str(file.get_value("session", "access_token", ""))
 	_expires_at = int(file.get_value("session", "expires_at", 0))
+	_last_backup = int(file.get_value("cloud", "last_backup", 0))
 	var saved: int = int(file.get_value("account", "state", State.SIGNED_OUT))
 	if not _refresh_token.is_empty() and not user_id.is_empty():
 		state = State.READY if not nickname.is_empty() else State.NEED_NICKNAME

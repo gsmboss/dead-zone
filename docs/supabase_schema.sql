@@ -37,3 +37,35 @@ grant select on public.profiles to anon, authenticated;
 grant insert (id, nickname) on public.profiles to authenticated;
 grant update (nickname) on public.profiles to authenticated;
 grant usage on sequence public.player_id_seq to authenticated;
+
+-- ---------- Облачное сохранение (одно на игрока) ----------
+create table if not exists public.saves (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  code text not null check (char_length(code) < 400000),
+  coins bigint not null default 0,
+  updated_at timestamptz not null default now()
+);
+alter table public.saves enable row level security;
+drop policy if exists "saves: только свои" on public.saves;
+create policy "saves: только свои" on public.saves
+  for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+revoke all on public.saves from anon;
+grant select, insert, update on public.saves to authenticated;
+
+-- ---------- Отчёты о сбоях (писать может любой, читать — только вы в панели Supabase) ----------
+create table if not exists public.crash_reports (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  version text,
+  platform text,
+  device text,
+  gpu text,
+  errors text check (char_length(errors) < 20000),
+  log_tail text check (char_length(log_tail) < 20000)
+);
+alter table public.crash_reports enable row level security;
+drop policy if exists "crash_reports: только отправка" on public.crash_reports;
+create policy "crash_reports: только отправка" on public.crash_reports
+  for insert to anon, authenticated with check (true);
+revoke all on public.crash_reports from anon, authenticated;
+grant insert (version, platform, device, gpu, errors, log_tail) on public.crash_reports to anon, authenticated;
