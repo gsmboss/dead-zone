@@ -364,9 +364,11 @@ func _build_sign_in() -> void:
 func _build_code_entry() -> void:
 	UIKit.label("КОД ИЗ ПИСЬМА", 28, content).modulate = UIKit.ACCENT
 	UIKit.label(UIKit.t("ПИСЬМО ОТПРАВЛЕНО НА %s (ПРОВЕРЬ И «СПАМ»)") % Account.email, 22, content).modulate = UIKit.DIM
+	UIKit.label("ВВЕДИ ЦИФРЫ ИЛИ ВСТАВЬ ССЫЛКУ «SIGN IN» ИЗ ПИСЬМА (ДОЛГОЕ НАЖАТИЕ → КОПИРОВАТЬ)", 20, content) \
+		.modulate = UIKit.DIM
 	var code_edit := _line_edit(_code_text, "123456")
 	code_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
-	code_edit.max_length = Account.CODE_MAX
+	code_edit.max_length = 2000  # можно вставить и всю ссылку из письма
 	code_edit.text_changed.connect(func(text: String) -> void: _code_text = text)
 	code_edit.text_submitted.connect(func(text: String) -> void: Account.verify_code(text))
 	content.add_child(code_edit)

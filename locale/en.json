@@ -1406,5 +1406,7 @@
  "ОБЛАКО": "CLOUD",
  "ОТПРАВЛЯТЬ ОТЧЁТ, ЕСЛИ ИГРА УПАЛА": "SEND A REPORT IF THE GAME CRASHES",
  "ПРОГРЕСС СОХРАНЁН В ОБЛАКЕ": "PROGRESS SAVED TO THE CLOUD",
- "СОХРАНИТЬ В ОБЛАКО": "SAVE TO CLOUD"
+ "СОХРАНИТЬ В ОБЛАКО": "SAVE TO CLOUD",
+ "КОД — ЭТО %d ЦИФР ИЗ ПИСЬМА (ИЛИ ВСТАВЬ ССЫЛКУ ИЗ ПИСЬМА)": "THE CODE IS %d DIGITS FROM THE EMAIL (OR PASTE THE LINK FROM IT)",
+ "ВВЕДИ ЦИФРЫ ИЛИ ВСТАВЬ ССЫЛКУ «SIGN IN» ИЗ ПИСЬМА (ДОЛГОЕ НАЖАТИЕ → КОПИРОВАТЬ)": "ENTER THE DIGITS OR PASTE THE «SIGN IN» LINK FROM THE EMAIL (LONG PRESS → COPY)"
 }

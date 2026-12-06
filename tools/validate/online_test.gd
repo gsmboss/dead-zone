@@ -9,6 +9,7 @@ var _problems: int = 0
 func _ready() -> void:
 	_check_codes()
 	_check_nicknames()
+	_check_magic_link()
 	_check_realtime_parsing()
 	_check_gun_geometry()
 	_check_save_signature()
@@ -41,6 +42,16 @@ func _check_nicknames() -> void:
 		var ok: bool = Account.check_nickname(nick).is_empty()
 		if ok != bool(cases[nick]):
 			_fail("ник '%s': ожидалось %s" % [nick, cases[nick]])
+
+
+func _check_magic_link() -> void:
+	print("=== Ссылка из письма ===")
+	var body: Dictionary = Account._link_verify_body(
+		"https://x.supabase.co/auth/v1/verify?token=abc123def&type=magiclink&redirect_to=http://localhost:3000")
+	if str(body.get("token_hash", "")) != "abc123def" or str(body.get("type", "")) != "magiclink":
+		_fail("ссылка не разобрана: %s" % str(body))
+	if not Account._link_verify_body("123456").is_empty():
+		_fail("цифровой код принят за ссылку")
 
 
 func _check_realtime_parsing() -> void:

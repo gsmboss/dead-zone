@@ -113,18 +113,22 @@ func request_code(new_email: String) -> void:
 	changed.emit()
 
 
-## Шаг 2: код из письма
+## Шаг 2: код из письма — или вся ссылка «Sign in» из письма (стандартный шаблон Supabase без своей
+## почты SMTP присылает ссылку вида …/auth/v1/verify?token=<хэш>&type=magiclink)
 func verify_code(code: String) -> void:
-	code = code.strip_edges().replace(" ", "")
+	code = code.strip_edges()
 	if busy or not _check_configured():
 		return
-	if code.length() < CODE_MIN or code.length() > CODE_MAX or not code.is_valid_int():
-		message.emit(UIKit.t("КОД — ЭТО %d ЦИФР ИЗ ПИСЬМА") % CODE_MIN)
-		return
+	var body: Dictionary = _link_verify_body(code)
+	if body.is_empty():
+		code = code.replace(" ", "")
+		if code.length() < CODE_MIN or code.length() > CODE_MAX or not code.is_valid_int():
+			message.emit(UIKit.t("КОД — ЭТО %d ЦИФР ИЗ ПИСЬМА (ИЛИ ВСТАВЬ ССЫЛКУ ИЗ ПИСЬМА)") % CODE_MIN)
+			return
+		body = {"type": "email", "email": email, "token": code}
 	busy = true
 	changed.emit()
-	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/auth/v1/verify",
-		{"type": "email", "email": email, "token": code}, false)
+	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/auth/v1/verify", body, false)
 	if int(reply["code"]) != 200 or not reply["data"] is Dictionary:
 		busy = false
 		message.emit(reply["error"])
@@ -134,6 +138,25 @@ func verify_code(code: String) -> void:
 	await _load_profile()
 	busy = false
 	changed.emit()
+
+
+## Ссылка из письма → тело запроса /auth/v1/verify с token_hash. Пусто — это не ссылка
+func _link_verify_body(text: String) -> Dictionary:
+	var query_start: int = text.find("?")
+	if query_start < 0 or not text.contains("token="):
+		return {}
+	var params: Dictionary = {}
+	for pair: String in text.substr(query_start + 1).split("&", false):
+		var parts: PackedStringArray = pair.split("=", true, 1)
+		if parts.size() == 2:
+			params[parts[0]] = parts[1].uri_decode()
+	var token_hash: String = str(params.get("token", params.get("token_hash", "")))
+	if token_hash.is_empty():
+		return {}
+	var link_type: String = str(params.get("type", "magiclink"))
+	if not link_type in ["magiclink", "signup", "email", "invite", "recovery", "email_change"]:
+		link_type = "magiclink"
+	return {"type": link_type, "token_hash": token_hash}
 
 
 ## Шаг 3: ник (первый вход) или смена ника

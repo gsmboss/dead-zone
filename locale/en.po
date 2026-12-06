@@ -520,6 +520,9 @@ msgstr "ENTER NAME"
 msgid "ВВЕДИ ПОЧТУ — ПРИДЁТ ПИСЬМО С КОДОМ"
 msgstr "ENTER YOUR EMAIL — WE'LL SEND YOU A CODE"
 
+msgid "ВВЕДИ ЦИФРЫ ИЛИ ВСТАВЬ ССЫЛКУ «SIGN IN» ИЗ ПИСЬМА (ДОЛГОЕ НАЖАТИЕ → КОПИРОВАТЬ)"
+msgstr "ENTER THE DIGITS OR PASTE THE «SIGN IN» LINK FROM THE EMAIL (LONG PRESS → COPY)"
+
 msgid "ВЕЛОМАСТЕРСКАЯ"
 msgstr "BIKE REPAIR"
 
@@ -1695,6 +1698,9 @@ msgstr "THE SAVE CODE IS ALL YOUR PROGRESS IN ONE LINE. COPY IT, SEND IT TO YOUR
 
 msgid "КОД — ЭТО %d ЦИФР ИЗ ПИСЬМА"
 msgstr "THE CODE IS %d DIGITS FROM THE EMAIL"
+
+msgid "КОД — ЭТО %d ЦИФР ИЗ ПИСЬМА (ИЛИ ВСТАВЬ ССЫЛКУ ИЗ ПИСЬМА)"
+msgstr "THE CODE IS %d DIGITS FROM THE EMAIL (OR PASTE THE LINK FROM IT)"
 
 msgid "КОКТЕЙЛЬ МОЛОТОВА"
 msgstr "MOLOTOV COCKTAIL"
