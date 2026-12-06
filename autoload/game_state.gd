@@ -17,6 +17,10 @@ signal cars_changed
 signal achievement_unlocked(achievement: AchievementData)
 ## Убежище: уровень, провизия, настроение, касса, обустройство (shelter)
 signal shelter_changed
+## Новый уровень игрока (PlayerLevel): опыт копится в report_event
+signal level_changed(level: int)
+## Опыт изменился (полоска уровня в убежище)
+signal xp_changed(xp: int)
 
 const SAVE_PATH: String = "user://save.json"
 const TEMP_PATH: String = "user://save.json.tmp"
@@ -113,6 +117,8 @@ const CAR_NEON_PRICE: int = 400
 const ARMORY_AMMO_BONUS: float = 0.3
 
 var coins: int = 0
+## Опыт за всю игру; уровень — PlayerLevel.level_for_xp(xp)
+var xp: int = 0
 var catalog: WeaponCatalog
 ## Миссия, выбранная в убежище (её читает MissionManager)
 var selected_mission: MissionData
@@ -1085,6 +1091,37 @@ func _check_achievements(event: StringName) -> void:
 		save_game.call_deferred()
 
 
+# ---------- Уровень игрока ----------
+
+func get_level() -> int:
+	return PlayerLevel.level_for_xp(xp)
+
+
+## Добавить опыт; за каждый новый уровень — монеты и плашка. Сохраняет вызывающий (конец миссии)
+func add_xp(amount: int) -> void:
+	if amount <= 0:
+		return
+	var old_level: int = get_level()
+	xp = mini(xp + amount, 2000000000)
+	var new_level: int = get_level()
+	xp_changed.emit(xp)
+	if new_level <= old_level:
+		return
+	for level: int in range(old_level + 1, new_level + 1):
+		var reward: int = PlayerLevel.reward_for(level)
+		coins += reward
+		var toast := AchievementData.new()
+		toast.id = "level_%d" % level
+		toast.title = UIKit.t("УРОВЕНЬ %d") % level
+		toast.reward = reward
+		toast.icon_color = Color(0.45, 0.8, 1.0)
+		if is_inside_tree():
+			AchievementToast.show_achievement(get_tree(), toast)
+	coins_changed.emit(coins)
+	level_changed.emit(new_level)
+	save_game.call_deferred()
+
+
 # ---------- Событие недели ----------
 
 ## Номер недели (с понедельника)
@@ -1228,6 +1265,7 @@ func report_event(event: StringName, amount: int = 1) -> void:
 		return
 	var key: String = String(event)
 	_stats[key] = int(_stats.get(key, 0)) + amount
+	add_xp(PlayerLevel.xp_for_event(event, amount))
 	_report_weekly(event, amount)
 	_check_achievements(event)
 	_ensure_today_quests()
@@ -1484,6 +1522,7 @@ func reset_progress() -> void:
 	_attachments_on.clear()
 	_race_best.clear()
 	_stats.clear()
+	xp = 0
 	_achievements_done.clear()
 	_weekly = {}
 	shelter.reset()
@@ -1540,6 +1579,7 @@ func save_game() -> void:
 		"attachments_on": _attachments_on,
 		"race_best": _race_best,
 		"stats": _stats,
+		"xp": xp,
 		"achievements": _achievements_done,
 		"weekly": _weekly,
 		"shelter": shelter.to_dict(),
@@ -1693,6 +1733,8 @@ func load_game() -> void:
 	_attachments_owned = _load_attachments(data.get("attachments", {}), false)
 	_attachments_on = _load_attachments(data.get("attachments_on", {}), true)
 	_stats = _load_int_dictionary(data.get("stats", {}), 0, 2000000000)
+	# Старое сохранение без опыта: опыт по накопленной статистике (без наград за прошлые уровни)
+	xp = clampi(int(data.get("xp", PlayerLevel.xp_from_stats(_stats))), 0, 2000000000)
 	_achievements_done.clear()
 	var stored_achievements: Variant = data.get("achievements", [])
 	if stored_achievements is Array:

@@ -22,6 +22,11 @@ const TAB_ONLINE: int = 1
 ## Открытая вкладка — запоминается между открытиями окна
 static var _tab: int = TAB_LAN
 
+
+## Следующее открытие окна — сразу на вкладке «ОНЛАЙН» (из окна «ДРУЗЬЯ»)
+static func show_online_tab() -> void:
+	_tab = TAB_ONLINE
+
 var _status: String = ""
 var _ip_text: String = ""
 var _email_text: String = ""
@@ -396,13 +401,21 @@ func _build_code_entry() -> void:
 
 func _build_nickname(title: String, action: String) -> void:
 	UIKit.label(title, 28, content).modulate = UIKit.ACCENT
-	UIKit.label(UIKit.t("%d–%d СИМВОЛОВ: БУКВЫ, ЦИФРЫ, _") % [Account.NICK_MIN, Account.NICK_MAX], 22, content) \
-		.modulate = UIKit.DIM
+	UIKit.label(UIKit.t("%d–%d СИМВОЛОВ: ЛАТИНИЦА (A–Z), ЦИФРЫ, _") % [Account.NICK_MIN, Account.NICK_MAX], 22,
+		content).modulate = UIKit.DIM
 	if _nick_text.is_empty():
 		_nick_text = Account.nickname if not Account.nickname.is_empty() else Settings.player_name
-	var nick_edit := _line_edit(_nick_text, "НИК")
+	_nick_text = Account.filter_nickname(_nick_text)
+	var nick_edit := _line_edit(_nick_text, "NICKNAME")
 	nick_edit.max_length = Account.NICK_MAX
-	nick_edit.text_changed.connect(func(text: String) -> void: _nick_text = text)
+	nick_edit.text_changed.connect(func(text: String) -> void:
+		# Кириллица, пробелы и знаки не вводятся: оставляем только A–Z, 0–9 и _
+		var clean: String = Account.filter_nickname(text)
+		if clean != text:
+			var caret: int = nick_edit.caret_column - (text.length() - clean.length())
+			nick_edit.text = clean
+			nick_edit.caret_column = clampi(caret, 0, clean.length())
+		_nick_text = clean)
 	nick_edit.text_submitted.connect(func(text: String) -> void: _submit_nickname(text))
 	content.add_child(nick_edit)
 	var done := UIKit.button(action, 30)
@@ -426,7 +439,8 @@ func _submit_nickname(text: String) -> void:
 
 
 func _build_rooms() -> void:
-	var me := UIKit.label(UIKit.t("ТЫ: %s  •  ID %d") % [Account.nickname, Account.player_id], 28, content)
+	var me := UIKit.label(UIKit.t("ТЫ: %s  •  ID %d  •  УР. %d") % [Account.nickname, Account.player_id,
+		GameState.get_level()], 28, content)
 	me.modulate = UIKit.GOOD
 	var create := UIKit.button("СОЗДАТЬ КОМНАТУ", 30)
 	create.custom_minimum_size.y = 92.0
@@ -457,6 +471,14 @@ func _build_rooms() -> void:
 	account_row.add_theme_constant_override(&"h_separation", 10)
 	account_row.add_theme_constant_override(&"v_separation", 10)
 	content.add_child(account_row)
+	var friends := UIKit.button("ДРУЗЬЯ", 22, 230.0)
+	friends.modulate = Color(0.7, 0.95, 1.0)
+	friends.pressed.connect(func() -> void:
+		var hud: Node = get_parent()
+		close_window()
+		if hud != null and hud.has_method(&"_choose"):
+			hud.call_deferred(&"_choose", &"friends"))
+	account_row.add_child(friends)
 	var rename := UIKit.button("СМЕНИТЬ НИК", 22, 230.0)
 	rename.pressed.connect(func() -> void:
 		_renaming = true

@@ -7,7 +7,7 @@ signal chosen(id: StringName)
 signal closed
 
 const ICON_DIR: String = "res://ui/hub/icons/"
-const TILE_SIZE: Vector2 = Vector2(176.0, 160.0)
+const TILE_SIZE: Vector2 = Vector2(176.0, 146.0)  # 3 ряда по 6 помещаются в 648 px высоты
 const ICON_SIZE: float = 60.0
 const COLUMNS: int = 6
 ## [id, название, значок, цвет]
@@ -21,6 +21,7 @@ const TILES: Array = [
 	[&"daily", "ЕЖЕДНЕВНО", "daily", Color(1.0, 0.9, 0.5)],
 	[&"achievements", "ДОСТИЖЕНИЯ", "achievements", Color(1.0, 0.8, 0.35)],
 	[&"online", "ПО СЕТИ", "online", Color(0.7, 0.95, 1.0)],
+	[&"friends", "ДРУЗЬЯ", "friends", Color(0.55, 0.85, 1.0)],
 	[&"settings", "НАСТРОЙКИ", "settings", Color(0.85, 0.85, 0.85)],
 	[&"tutorial", "ОБУЧЕНИЕ", "tutorial", Color(0.7, 1.0, 0.85)],
 	[&"social", "СОЦСЕТИ", "social", Color(0.75, 0.8, 1.0)],
@@ -163,7 +164,11 @@ func _status(id: StringName) -> String:
 		&"achievements":
 			return "%d / %d" % [GameState.get_achievement_count(), GameState.achievement_list.achievements.size()]
 		&"online":
-			return "WI-FI, ДО 4 ИГРОКОВ"
+			return "WI-FI И ОНЛАЙН"
+		&"friends":
+			if not Account.is_signed_in():
+				return "ВОЙДИ В АККАУНТ"
+			return UIKit.t("ID %d • УР. %d") % [Account.player_id, GameState.get_level()]
 		&"settings":
 			return "ГРАФИКА, УПРАВЛЕНИЕ"
 		&"social":

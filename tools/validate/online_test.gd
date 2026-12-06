@@ -9,6 +9,7 @@ var _problems: int = 0
 func _ready() -> void:
 	_check_codes()
 	_check_nicknames()
+	_check_levels()
 	_check_magic_link()
 	_check_realtime_parsing()
 	_check_gun_geometry()
@@ -36,12 +37,48 @@ func _check_codes() -> void:
 
 func _check_nicknames() -> void:
 	print("=== Ники ===")
-	var cases: Dictionary = {"Вася_99": true, "ab": false, "Player One": false, "Ёжик": true,
-		"x".repeat(17): false, "Zombie_Killer": true}
+	var cases: Dictionary = {"Вася_99": false, "ab": false, "Player One": false, "Ёжик": false,
+		"x".repeat(17): false, "Zombie_Killer": true, "Vasya_99": true, "abc": true}
 	for nick: String in cases:
 		var ok: bool = Account.check_nickname(nick).is_empty()
 		if ok != bool(cases[nick]):
 			_fail("ник '%s': ожидалось %s" % [nick, cases[nick]])
+	var filtered: Dictionary = {"Вася Pro_1!": "Pro_1", "Zombie Killer": "ZombieKiller", "ёжик": "",
+		"a".repeat(30): "a".repeat(Account.NICK_MAX)}
+	for raw: String in filtered:
+		if Account.filter_nickname(raw) != str(filtered[raw]):
+			_fail("фильтр ника '%s' → '%s'" % [raw, Account.filter_nickname(raw)])
+
+
+func _check_levels() -> void:
+	print("=== Уровни ===")
+	if PlayerLevel.level_for_xp(0) != 1 or PlayerLevel.level_for_xp(PlayerLevel.xp_to_next(1) - 1) != 1:
+		_fail("уровень 1 в начале")
+	if PlayerLevel.level_for_xp(PlayerLevel.xp_to_next(1)) != 2:
+		_fail("уровень 2 после первой планки опыта")
+	if PlayerLevel.level_for_xp(2000000000) != PlayerLevel.MAX_LEVEL:
+		_fail("потолок уровня")
+	var half: int = PlayerLevel.xp_to_next(1) / 2
+	if absf(PlayerLevel.progress(half) - 0.5) > 0.01:
+		_fail("полоска опыта: %f" % PlayerLevel.progress(half))
+	if PlayerLevel.xp_for_event(&"kill", 3) != 30 or PlayerLevel.xp_for_event(&"unknown", 5) != 0:
+		_fail("опыт за события")
+	if PlayerLevel.xp_from_stats({"kill": 10, "mission_win": 1}) != 250:
+		_fail("опыт по старой статистике")
+	# Новый уровень даёт монеты (без записи на диск: сохранение откладывается и тест его не ждёт)
+	var saved_xp: int = GameState.xp
+	var saved_coins: int = GameState.coins
+	GameState.xp = 0
+	var levels: Array[int] = []
+	var on_level := func(level: int) -> void: levels.append(level)
+	GameState.level_changed.connect(on_level)
+	GameState.add_xp(PlayerLevel.xp_to_next(1) + PlayerLevel.xp_to_next(2))
+	GameState.level_changed.disconnect(on_level)
+	var expected: int = saved_coins + PlayerLevel.reward_for(2) + PlayerLevel.reward_for(3)
+	if levels != [3] or GameState.get_level() != 3 or GameState.coins != expected:
+		_fail("награда за уровни: %s, монет %d вместо %d" % [str(levels), GameState.coins, expected])
+	GameState.xp = saved_xp
+	GameState.coins = saved_coins
 
 
 func _check_magic_link() -> void:

@@ -49,7 +49,8 @@ func _ready() -> void:
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(texts)
-	UIKit.label("ДОСТИЖЕНИЕ!", 18, texts).modulate = UIKit.ACCENT
+	var header: String = "НОВЫЙ УРОВЕНЬ!" if achievement.id.begins_with("level_") else "ДОСТИЖЕНИЕ!"
+	UIKit.label(header, 18, texts).modulate = UIKit.ACCENT
 	UIKit.label(achievement.title, 26, texts)
 	var reward := UIKit.label("+" + UIKit.coins_text(achievement.reward), 26, row)
 	reward.modulate = UIKit.GOOD

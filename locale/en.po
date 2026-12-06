@@ -67,6 +67,9 @@ msgstr "%d per wave + per kill"
 msgid "%d–%d СИМВОЛОВ: БУКВЫ, ЦИФРЫ, _"
 msgstr "%d–%d CHARACTERS: LETTERS, DIGITS, _"
 
+msgid "%d–%d СИМВОЛОВ: ЛАТИНИЦА (A–Z), ЦИФРЫ, _"
+msgstr "%d–%d CHARACTERS: LATIN LETTERS (A–Z), DIGITS, _"
+
 msgid "%s\nБЛИЖНИЙ БОЙ"
 msgstr "%s\nMELEE"
 
@@ -166,6 +169,15 @@ msgstr "50 headshot kills"
 msgid "500 убийств в голову"
 msgstr "500 headshot kills"
 
+msgid "ID %d • УР. %d"
+msgstr "ID %d • LVL %d"
+
+msgid "ID ИЛИ НИК"
+msgstr "ID OR NICKNAME"
+
+msgid "ID СКОПИРОВАН"
+msgstr "ID COPIED"
+
 msgid "IP ХОСТА: %s"
 msgstr "HOST IP: %s"
 
@@ -177,6 +189,9 @@ msgstr "PVP: SHOOT EACH OTHER, ZOMBIES GET IN EVERYONE'S WAY"
 
 msgid "SALAMANDERLAB\nПРЕДСТАВЛЯЕТ"
 msgstr "SALAMANDERLAB\nPRESENTS"
+
+msgid "WI-FI И ОНЛАЙН"
+msgstr "WI-FI AND ONLINE"
 
 msgid "WI-FI, ДО 4 ИГРОКОВ"
 msgstr "WI-FI, UP TO 4 PLAYERS"
@@ -439,6 +454,9 @@ msgstr "THE VILLAGE IS RUN BY GRANNY SHURA, A FORMER SCHOOL PRINCIPAL. TWO HUNDR
 msgid "В ДНЕВНИКЕ — ВСЁ, ЧТО НУЖНО ИРИНЕ: ЧАСЫ, ДОЗЫ, СИМПТОМЫ. МАМИН ПОЧЕРК, РОВНЫЙ, КАК НА РЕЦЕПТАХ. НОВАЯ ВАКЦИНА БОЛЬШЕ НЕ РАСТИТ БОРОДУ. ШНЫРЬ РАСТРОИЛСЯ."
 msgstr "THE DIARY HAS EVERYTHING IRINA NEEDS: HOURS, DOSES, SYMPTOMS. MOM'S HANDWRITING, NEAT AS ON A PRESCRIPTION. THE NEW VACCINE NO LONGER GROWS BEARDS. SHNYR WAS UPSET."
 
+msgid "В ДРУЗЬЯХ"
+msgstr "FRIENDS"
+
 msgid "В ЛАГЕРЕ ВЫРОС ТРЕТИЙ ДОМ — ЛАБОРАТОРИЯ. ТЁМА УЖЕ ПОЧИНИЛ В НЕЙ МИКРОСКОП. ЕГО НИКТО НЕ ПРОСИЛ."
 msgstr "A THIRD HOUSE WENT UP IN THE CAMP — A LAB. TYOMA HAS ALREADY FIXED THE MICROSCOPE IN IT. NOBODY ASKED HIM TO."
 
@@ -478,6 +496,9 @@ msgstr "IN THE CLOUD: %s COINS, %s UTC. YOUR CURRENT PROGRESS WILL BE REPLACED �
 msgid "В ПРОМЗОНЕ ЕСТЬ ХЛАДОКОМБИНАТ №3. ТАМ СТОЯТ ПРОМЫШЛЕННЫЕ ХОЛОДИЛЬНИКИ, КОТОРЫЕ ДЕНИС ГОТОВ РАЗОБРАТЬ НА БЛОКИ И СОБРАТЬ ЗАНОВО. ГЛАЗА У НЕГО ПРИ ЭТОМ ГОРЯТ."
 msgstr "THERE IS COLD STORAGE PLANT NO. 3 IN THE INDUSTRIAL ZONE. IT HAS INDUSTRIAL FREEZERS DENIS IS READY TO TAKE APART AND PUT BACK TOGETHER. HIS EYES LIGHT UP WHEN HE SAYS IT."
 
+msgid "В СЕТИ"
+msgstr "ONLINE"
+
 msgid "В СКЛАДЕ БАНАНОВ ПРЯТАЛИСЬ ДВОЕ ПОРТОВЫХ ДИСПЕТЧЕРОВ. БАНАНОВ НЕ ОСТАЛОСЬ, ДИСПЕТЧЕРЫ ПОЖЕЛТЕЛИ."
 msgstr "TWO PORT DISPATCHERS WERE HIDING IN THE BANANA WAREHOUSE. NO BANANAS LEFT. THE DISPATCHERS TURNED YELLOW."
 
@@ -513,6 +534,9 @@ msgstr "THE VACCINE WORKS. NOW EVERYONE STILL ALIVE NEEDS TO HEAR ABOUT IT. LEV 
 
 msgid "ВАКЦИНА УШЛА НА ЮГ, КАБАН МОЕТ ПОСУДУ, ТЁМА РЯДОМ. ДЯДЯ ГОША ОБЪЯВИЛ ПЕРВЫЙ В ИСТОРИИ ЛАГЕРЯ КОФЕЙНЫЙ ФЕСТИВАЛЬ."
 msgstr "THE VACCINE HAS GONE SOUTH, KABAN WASHES DISHES, TYOMA IS HERE. UNCLE GOSHA ANNOUNCED THE CAMP'S FIRST EVER COFFEE FESTIVAL."
+
+msgid "ВВЕДИ ID ИЛИ НИК (ОТ 2 БУКВ)"
+msgstr "ENTER AN ID OR NICKNAME (2+ LETTERS)"
 
 msgid "ВВЕДИ ИМЯ"
 msgstr "ENTER NAME"
@@ -607,6 +631,12 @@ msgstr "RESPAWN IN %d"
 msgid "ВОЙ ИДЁТ С ВЕРШИНЫ ПЕРЕВАЛА. ТАМ, НА СТАРОЙ ТУРБАЗЕ, ЖИВЁТ ПАСТУХ: РОСТОМ С ДВА ЧЕЛОВЕКА, БЛЕДНЫЙ, КАК СНЕГ, С ГОЛОСОМ, ОТ КОТОРОГО ДРОЖАТ СТЁКЛА."
 msgstr "THE HOWL COMES FROM THE TOP OF THE PASS. THERE, AT AN OLD HIKERS' LODGE, LIVES THE SHEPHERD: TWICE A MAN'S HEIGHT, PALE AS SNOW, WITH A VOICE THAT RATTLES WINDOWS."
 
+msgid "ВОЙДИ В АККАУНТ"
+msgstr "SIGN IN"
+
+msgid "ВОЙДИ В АККАУНТ, ЧТОБЫ ДОБАВЛЯТЬ ДРУЗЕЙ И ИГРАТЬ ВМЕСТЕ"
+msgstr "SIGN IN TO ADD FRIENDS AND PLAY TOGETHER"
+
 msgid "ВОЙДИ В АККАУНТ: УБЕЖИЩЕ → ПО СЕТИ → ОНЛАЙН"
 msgstr "SIGN IN: SHELTER → MULTIPLAYER → ONLINE"
 
@@ -693,6 +723,9 @@ msgstr "SESSION EXPIRED — SIGN IN AGAIN"
 
 msgid "ВЫ ПОГИБЛИ"
 msgstr "YOU DIED"
+
+msgid "ВЫ ТЕПЕРЬ ДРУЗЬЯ!"
+msgstr "YOU ARE NOW FRIENDS!"
 
 msgid "ВЫ: %s"
 msgstr "YOU: %s"
@@ -1123,6 +1156,9 @@ msgstr "TWO DAYS UNTIL THE SHIP. AND THE OLD BRIDGE IS JAMMED WITH CARS FROM DAY
 msgid "ДО ПОРТА — КИЛОМЕТР ПОРТОВЫХ СКЛАДОВ. МИХАЛЫЧ ЗНАЕТ ИХ НАИЗУСТЬ: «ТУТ ВОДКА, ТУТ ЗАПЧАСТИ, ТУТ БАНАНЫ. БЫЛИ»."
 msgstr "A KILOMETER OF PORT WAREHOUSES STANDS BETWEEN US AND THE PORT. MIKHALYCH KNOWS THEM BY HEART: \"VODKA HERE, SPARE PARTS HERE, BANANAS HERE. USED TO BE.\""
 
+msgid "ДОБАВИТЬ"
+msgstr "ADD"
+
 msgid "ДОБАВКИ МОЖНО?"
 msgstr "CAN I HAVE SECONDS?"
 
@@ -1167,6 +1203,12 @@ msgstr "SHOTGUN"
 
 msgid "ДРУГАЯ ПОЧТА"
 msgstr "OTHER EMAIL"
+
+msgid "ДРУЗЬЯ"
+msgstr "FRIENDS"
+
+msgid "ДРУЗЬЯ (%d) • В СЕТИ: %d"
+msgstr "FRIENDS (%d) • ONLINE: %d"
 
 msgid "ДРУЗЬЯ ВВОДЯТ КОД И ЖМУТ «ВОЙТИ». ДО 4 ИГРОКОВ. ЛУЧШЕ ЧЕРЕЗ WI-FI: МОБИЛЬНЫЙ ИНТЕРНЕТ ИНОГДА НЕ ПУСКАЕТ ПРЯМОЕ СОЕДИНЕНИЕ."
 msgstr "FRIENDS ENTER THE CODE AND TAP «JOIN». UP TO 4 PLAYERS. WI-FI WORKS BEST: SOME MOBILE NETWORKS BLOCK DIRECT CONNECTIONS."
@@ -1261,6 +1303,12 @@ msgstr "WAITING FOR PLAYERS…  %d"
 msgid "ЖДЁМ, КОГДА ХОСТ НАЖМЁТ СТАРТ…"
 msgstr "WAITING FOR THE HOST TO PRESS START…"
 
+msgid "ЖДЁТ В КОМНАТЕ %s"
+msgstr "WAITING IN ROOM %s"
+
+msgid "ЖДУТ ОТВЕТА"
+msgstr "PENDING"
+
 msgid "ЖИЗНЬ НАЛАЖИВАЕТСЯ!"
 msgstr "LIFE IS GETTING BETTER!"
 
@@ -1330,6 +1378,9 @@ msgstr "LOADING  %d%%"
 msgid "ЗАГРУЗКА КАРТЫ…"
 msgstr "LOADING MAP…"
 
+msgid "ЗАГРУЗКА…"
+msgstr "LOADING…"
+
 msgid "ЗАДАНИЯ НА СЕГОДНЯ"
 msgstr "TODAY'S QUESTS"
 
@@ -1377,6 +1428,18 @@ msgstr "CLEANUP"
 
 msgid "ЗАЩИТИ ДОМ. ВСЕ НА МЕСТАХ: ДЕНИС НА ГРУЗОВИКЕ, ГЕНКА НА ВОРОТАХ, КАБАН С ПОДНОСОМ, ДЯДЯ ГОША С ТЕРМОСОМ. ПРАВИЛО ПОСЛЕДНЕЕ: ВОЗВРАЩАЙСЯ ДОМОЙ."
 msgstr "DEFEND HOME. EVERYONE IN PLACE: DENIS ON THE TRUCK, GENKA AT THE GATE, KABAN WITH HIS TRAY, UNCLE GOSHA WITH HIS THERMOS. THE LAST RULE: COME BACK HOME."
+
+msgid "ЗАЯВКА"
+msgstr "REQUESTED"
+
+msgid "ЗАЯВКА ОТПРАВЛЕНА"
+msgstr "REQUEST SENT"
+
+msgid "ЗАЯВКА УЖЕ ОТПРАВЛЕНА"
+msgstr "REQUEST ALREADY SENT"
+
+msgid "ЗАЯВКИ В ДРУЗЬЯ (%d)"
+msgstr "FRIEND REQUESTS (%d)"
 
 msgid "ЗВУК"
 msgstr "SOUND"
@@ -1471,11 +1534,17 @@ msgstr "PLAY WITH FRIENDS: \"ONLINE\" BUTTON IN THE SHELTER"
 msgid "ИГРАТЬ"
 msgstr "PLAY"
 
+msgid "ИГРАТЬ ВМЕСТЕ"
+msgstr "PLAY TOGETHER"
+
 msgid "ИГРОВЫЕ АВТОМАТЫ"
 msgstr "ARCADE MACHINES"
 
 msgid "ИГРОК %d"
 msgstr "PLAYER %d"
+
+msgid "ИГРОК НЕ НАЙДЕН"
+msgstr "PLAYER NOT FOUND"
 
 msgid "ИГРОК — ОЧКИ / ЗОМБИ / ИГРОКИ / СМЕРТИ"
 msgstr "PLAYER — SCORE / ZOMBIES / PLAYERS / DEATHS"
@@ -1533,6 +1602,9 @@ msgstr "SEARCHING FOR GAMES…"
 
 msgid "ИЩЕМ КОМНАТУ %s…"
 msgstr "LOOKING FOR ROOM %s…"
+
+msgid "ИЩЕМ…"
+msgstr "SEARCHING…"
 
 msgid "Интро миссии: в бой"
 msgstr "Mission intro: into battle"
@@ -1752,6 +1824,9 @@ msgstr "OUTLINE"
 
 msgid "КОПИРОВАТЬ"
 msgstr "COPY"
+
+msgid "КОПИРОВАТЬ ID"
+msgstr "COPY ID"
 
 msgid "КОПЬЁ"
 msgstr "SPEAR"
@@ -2251,6 +2326,9 @@ msgstr "A BLUE SCARF STILL HANGS ON THE BRIDGE RAILING. MOM'S. TYOMA AND I TIED 
 msgid "НА СЕГОДНЯ ЭФИР ЗАКОНЧЕН"
 msgstr "THAT'S ALL FOR TODAY'S BROADCAST"
 
+msgid "НА СЕРВЕРЕ НЕТ ДРУЗЕЙ (ВЫПОЛНИ docs/supabase_friends.sql)"
+msgstr "FRIENDS ARE NOT SET UP ON THE SERVER (RUN docs/supabase_friends.sql)"
+
 msgid "НА СЕРВЕРЕ НЕТ ТАБЛИЦЫ PROFILES (СМ. docs/ONLINE_SETUP.md)"
 msgstr "NO PROFILES TABLE ON THE SERVER (SEE docs/ONLINE_SETUP.md)"
 
@@ -2289,6 +2367,12 @@ msgstr "GAMES FOUND"
 
 msgid "НАЙДЕНО: "
 msgstr "FOUND: "
+
+msgid "НАЙТИ"
+msgstr "FIND"
+
+msgid "НАЙТИ ИГРОКА"
+msgstr "FIND A PLAYER"
 
 msgid "НАКОРМИТЬ (%d)"
 msgstr "FEED (%d)"
@@ -2332,6 +2416,9 @@ msgstr "OUR LIGHTHOUSE WAS LIT: PALYCH WAS WAITING. AND BEHIND THE CAMP, ALL THE
 msgid "НАШ ПОРТ"
 msgstr "OUR PORT"
 
+msgid "НЕ В СЕТИ"
+msgstr "OFFLINE"
+
 msgid "НЕ ВСЕ СТЕРВЯТНИКИ СДАЛИСЬ. ЗАМ БАРОНА ПО КЛИЧКЕ КАБАН ЗАБРАЛ ОБРЕЗЫ, БЕНЗИН И ПОЛБАНДЫ. ТЕПЕРЬ ОН ХОЧЕТ ВЕРНУТЬ «СВОИХ» ПЛЕННЫХ."
 msgstr "NOT ALL THE VULTURES SURRENDERED. THE BARON'S DEPUTY, A MAN CALLED KABAN, TOOK THE SAWN-OFFS, THE GAS AND HALF THE GANG. NOW HE WANTS \"HIS\" PRISONERS BACK."
 
@@ -2371,6 +2458,9 @@ msgstr "BUTTON OPACITY"
 msgid "НЕСГИБАЕМЫЙ"
 msgstr "UNBREAKABLE"
 
+msgid "НЕТ"
+msgstr "NO"
+
 msgid "НЕТ МЕСТ — РАСШИРЬ УБЕЖИЩЕ"
 msgstr "NO BEDS — EXPAND THE SHELTER"
 
@@ -2398,8 +2488,17 @@ msgstr "NICKNAME"
 msgid "НИК ЗАНЯТ — ПРИДУМАЙ ДРУГОЙ"
 msgstr "NICKNAME TAKEN — TRY ANOTHER"
 
+msgid "НИК ТЕПЕРЬ ТОЛЬКО ЛАТИНИЦЕЙ — ПРИДУМАЙ НОВЫЙ"
+msgstr "NICKNAMES MUST NOW USE LATIN LETTERS — PICK A NEW ONE"
+
 msgid "НИК — ОТ %d ДО %d СИМВОЛОВ"
 msgstr "NICKNAME: %d TO %d CHARACTERS"
+
+msgid "НИК — ТОЛЬКО ЛАТИНИЦА (A–Z), ЦИФРЫ И _"
+msgstr "NICKNAME: LATIN LETTERS (A–Z), DIGITS AND _ ONLY"
+
+msgid "НИКОГО НЕ НАШЛИ"
+msgstr "NO ONE FOUND"
 
 msgid "НИНА"
 msgstr "NINA"
@@ -2430,6 +2529,9 @@ msgstr "NEW NICKNAME"
 
 msgid "НОВЫЙ РЕКОРД!"
 msgstr "NEW RECORD!"
+
+msgid "НОВЫЙ УРОВЕНЬ!"
+msgstr "LEVEL UP!"
 
 msgid "НОЖ"
 msgstr "KNIFE"
@@ -2518,6 +2620,9 @@ msgstr "ORBIT"
 msgid "ОБЛАКО"
 msgstr "CLOUD"
 
+msgid "ОБНОВИТЬ"
+msgstr "REFRESH"
+
 msgid "ОБОРОНА"
 msgstr "DEFENSE"
 
@@ -2556,6 +2661,9 @@ msgstr "THEY GAVE US THE GATE KEYS AND A MAP OF THE PORT: WHERE THE FUEL CANS AR
 
 msgid "ОНЛАЙН"
 msgstr "ONLINE"
+
+msgid "ОНЛАЙН ЕЩЁ НЕ НАСТРОЕН"
+msgstr "ONLINE IS NOT SET UP YET"
 
 msgid "ОНЛАЙН ЕЩЁ НЕ НАСТРОЕН: НУЖЕН СЕРВЕР (online/online_config.tres)"
 msgstr "ONLINE IS NOT SET UP YET: SERVER NEEDED (online/online_config.tres)"
@@ -2617,11 +2725,17 @@ msgstr "NICE! FINISH OFF THE REST — AND THE TUTORIAL IS DONE"
 msgid "ОТМЕНА"
 msgstr "CANCEL"
 
+msgid "ОТМЕНИТЬ"
+msgstr "CANCEL"
+
 msgid "ОТПЛЫВАЕМ НА РАССВЕТЕ. ПАЛЫЧ ВЫВЕДЕТ КОРАБЛЬ ЗА РИФЫ НА СВОЕЙ ЛОДКЕ. МАЯК ОСТАВИЛИ ГОРЕТЬ: ПУСТЬ ТЕ, КТО ЕЩЁ В ПУТИ, ЗНАЮТ, КУДА ИДТИ."
 msgstr "WE SAIL AT DAWN. PALYCH WILL GUIDE THE SHIP PAST THE REEFS IN HIS BOAT. WE LEFT THE LIGHTHOUSE ON: LET THOSE STILL ON THE ROAD KNOW WHERE TO GO."
 
 msgid "ОТПРАВИТЬ ЕЩЁ РАЗ"
 msgstr "RESEND"
+
+msgid "ОТПРАВЛЯЕМ…"
+msgstr "SENDING…"
 
 msgid "ОТПРАВЛЯТЬ ОТЧЁТ, ЕСЛИ ИГРА УПАЛА"
 msgstr "SEND A REPORT IF THE GAME CRASHES"
@@ -2848,6 +2962,9 @@ msgstr "CALL SIGN \"HOPE\""
 msgid "ПОКА"
 msgstr "BYE"
 
+msgid "ПОКА НИКОГО. НАЙДИ ДРУГА ПО ID ИЛИ НИКУ ВЫШЕ"
+msgstr "NO FRIENDS YET. FIND ONE BY ID OR NICKNAME ABOVE"
+
 msgid "ПОКАЗАТЬ ВСТУПЛЕНИЕ И ИНТРО МИССИЙ СНОВА"
 msgstr "SHOW INTRO AND MISSION INTROS AGAIN"
 
@@ -2941,6 +3058,9 @@ msgstr "WALK IN FRONT OF THE CAMERA OR PICK AN ANGLE"
 msgid "ПОЧИНЕНО!"
 msgstr "REPAIRED!"
 
+msgid "ПОЧТА → КОД ИЗ ПИСЬМА → НИК. ЗАЙМЁТ МИНУТУ"
+msgstr "EMAIL → CODE FROM THE EMAIL → NICKNAME. TAKES A MINUTE"
+
 msgid "ПОШУТИТЬ"
 msgstr "TELL A JOKE"
 
@@ -2964,6 +3084,9 @@ msgstr "THE WHOLE CAMP GOT VACCINATED. NOW EVERYONE ELSE NEEDS TO KNOW. LEV LOOK
 
 msgid "ПРИДУМАЙ НИК"
 msgstr "CHOOSE A NICKNAME"
+
+msgid "ПРИНЯТЬ"
+msgstr "ACCEPT"
 
 msgid "ПРИПАСЫ"
 msgstr "SUPPLIES"
@@ -3400,6 +3523,9 @@ msgstr "THE NEXT MORNING"
 msgid "СЛЕЖКА"
 msgstr "FOLLOW"
 
+msgid "СЛИШКОМ МНОГО ДРУЗЕЙ"
+msgstr "TOO MANY FRIENDS"
+
 msgid "СЛИШКОМ ЧАСТО — ПОДОЖДИ МИНУТУ"
 msgstr "TOO OFTEN — WAIT A MINUTE"
 
@@ -3718,6 +3844,9 @@ msgstr "RAM"
 msgid "ТАРАН (урон сбивания +25%)"
 msgstr "RAM (ram damage +25%)"
 
+msgid "ТВОЙ ID: %d — СКАЖИ ЕГО ДРУЗЬЯМ"
+msgstr "YOUR ID: %d — SHARE IT WITH FRIENDS"
+
 msgid "ТВОЯ ПЕРВАЯ МАШИНА. В АВТОСАЛОНЕ ОНА УЖЕ ТВОЯ, А В ГОРОДЕ ЖДЁТ У СТАРТА."
 msgstr "YOUR FIRST CAR. IN THE CAR DEALERSHIP IT'S ALREADY YOURS, AND IN THE CITY IT'S WAITING AT THE START."
 
@@ -3757,6 +3886,9 @@ msgstr "AXE"
 msgid "ТОЧКА"
 msgstr "POINT"
 
+msgid "ТОЧНО?"
+msgstr "SURE?"
+
 msgid "ТРАССА НА ЮГ. ВЕЧЕР"
 msgstr "ROAD SOUTH. EVENING"
 
@@ -3783,6 +3915,9 @@ msgstr "TURRET"
 
 msgid "ТЫ: %s  •  ID %d"
 msgstr "YOU: %s  •  ID %d"
+
+msgid "ТЫ: %s  •  ID %d  •  УР. %d"
+msgstr "YOU: %s  •  ID %d  •  LVL %d"
 
 msgid "ТЮНИНГ"
 msgstr "TUNING"
@@ -3868,6 +4003,9 @@ msgstr "KILLS %d • SCORE %d • %s"
 msgid "УБИТО ЗОМБИ"
 msgstr "ZOMBIES KILLED"
 
+msgid "УДАЛИТЬ"
+msgstr "REMOVE"
+
 msgid "УДЕРЖИ ВЫШКУ, ПОКА ИДЁТ ПЕРЕДАЧА. ЗОМБИ ИДУТ НА ЗВУК, СОБАКИ — НА ЗАПАХ, А ЛЕВ РУГАЕТСЯ НА ПОМЕХИ."
 msgstr "HOLD THE TOWER WHILE THE TRANSMISSION RUNS. ZOMBIES FOLLOW THE SOUND, DOGS FOLLOW THE SMELL, AND LEV CURSES AT THE STATIC."
 
@@ -3898,8 +4036,23 @@ msgstr "THE \"JUBILEE\" DEPARTMENT STORE. THE SIGN IS LIT BACKWARDS: \"EELIBUJ\"
 msgid "УПРАВЛЕНИЕ"
 msgstr "HANDLING"
 
+msgid "УР. %d"
+msgstr "LVL %d"
+
+msgid "УР. %d • "
+msgstr "LVL %d • "
+
 msgid "УР. %d • ЖИЛЬЦОВ %d"
 msgstr "LVL %d • %d RESIDENTS"
+
+msgid "УР. %d • ЗАЯВКА ОТПРАВЛЕНА"
+msgstr "LVL %d • REQUEST SENT"
+
+msgid "УР. %d • ХОЧЕТ ДРУЖИТЬ"
+msgstr "LVL %d • WANTS TO BE FRIENDS"
+
+msgid "УРОВЕНЬ %d"
+msgstr "LEVEL %d"
 
 msgid "УРОВЕНЬ %d: %s"
 msgstr "LEVEL %d: %s"
@@ -4125,6 +4278,9 @@ msgstr "EDIK CLIMBED DOWN FROM THE ROOF, LAY ON THE SAND AND SAID: \"THE NEXT DI
 
 msgid "ЭПИЛОГ"
 msgstr "EPILOGUE"
+
+msgid "ЭТО ТЫ :)"
+msgstr "THAT'S YOU :)"
 
 msgid "ЭФФЕКТЫ"
 msgstr "EFFECTS"

@@ -202,6 +202,9 @@ func _build_ui() -> void:
 	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
 	spacer.mouse_filter = MOUSE_FILTER_IGNORE
 	_menu_bar.add_child(spacer)
+	var level_badge := LevelBadge.new()
+	level_badge.size_flags_vertical = SIZE_SHRINK_CENTER
+	_menu_bar.add_child(level_badge)
 	_coins_label = UIKit.label("", 26, _menu_bar)
 	_coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_coins_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -316,6 +319,25 @@ func _choose(id: StringName) -> void:
 			GameState.start_tutorial()
 		&"social":
 			_open_window(SocialPanel.new())
+		&"friends":
+			var friends := FriendsPanel.new()
+			friends.join_requested.connect(_join_friend_room)
+			friends.sign_in_requested.connect(_open_online_sign_in)
+			_open_window(friends)
+
+
+## Друг играет в комнате — закрыть «ДРУЗЬЯ», открыть лобби «ОНЛАЙН» и войти по коду комнаты
+func _join_friend_room(code: String) -> void:
+	_open_online_sign_in()
+	Net.join_online.call_deferred(code)  # после того, как окно лобби откроется
+
+
+## Открыть «ПО СЕТИ» на вкладке «ОНЛАЙН» (вход по почте, комнаты)
+func _open_online_sign_in() -> void:
+	if _window != null:
+		_window.close_window()
+	LobbyPanel.show_online_tab()
+	_open_window.call_deferred(LobbyPanel.new())
 
 
 ## Кнопка в верхней строке меню убежища

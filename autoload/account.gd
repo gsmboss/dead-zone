@@ -26,6 +26,11 @@ const CODE_MAX: int = 10
 const RESEND_COOLDOWN: float = 60.0
 ## Автокопия прогресса в облако — не чаще, секунд
 const AUTO_BACKUP_INTERVAL: int = 15 * 60
+## «Я в сети» + уровень + комната на сервер — раз в столько секунд (друзья видят «В СЕТИ» 3 минуты)
+const PRESENCE_INTERVAL: float = 60.0
+## Сколько игроков показывать в поиске
+const SEARCH_LIMIT: int = 20
+const PROFILE_FIELDS: String = "select=nickname,player_id"
 
 var config: OnlineConfig
 var state: State = State.SIGNED_OUT
@@ -43,6 +48,10 @@ var _code_sent_at: float = -1000.0
 var _nick_regex: RegEx
 var _email_regex: RegEx
 var _last_backup: int = 0
+var _presence_left: float = 5.0
+var _presence_busy: bool = false
+## На сервере нет друзей/уровня (не выполнен docs/supabase_friends.sql) — не спамим запросами
+var friends_unavailable: bool = false
 
 
 func _ready() -> void:
@@ -51,12 +60,33 @@ func _ready() -> void:
 		config = load(CONFIG_PATH) as OnlineConfig
 	if config == null:
 		push_warning("Account: нет %s — онлайн выключен" % CONFIG_PATH)
-	_nick_regex = RegEx.create_from_string("^[A-Za-zА-Яа-яЁё0-9_]+$")
+	_nick_regex = RegEx.create_from_string("^[A-Za-z0-9_]+$")
 	_email_regex = RegEx.create_from_string("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 	_load()
 	var reporter: Node = (load("res://online/crash_reporter.gd") as GDScript).new()
 	reporter.name = "CrashReporter"
 	add_child(reporter)
+	GameState.level_changed.connect(func(_level: int) -> void: _presence_left = minf(_presence_left, 1.0))
+	_connect_net.call_deferred()  # Net — следующая автозагрузка, к этому моменту её ещё нет
+
+
+func _connect_net() -> void:
+	Net.lobby_changed.connect(func() -> void: _presence_left = minf(_presence_left, 0.5))
+
+
+func _process(delta: float) -> void:
+	if state != State.READY or friends_unavailable or not is_configured():
+		return
+	_presence_left -= delta
+	if _presence_left <= 0.0 and not _presence_busy and not busy:
+		_presence_left = PRESENCE_INTERVAL
+		_send_presence()
+
+
+func _notification(what: int) -> void:
+	# Вернулись в игру — сразу «в сети»
+	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_presence_left = minf(_presence_left, 1.0)
 
 
 # ---------- Состояние ----------
@@ -230,11 +260,12 @@ func set_nickname(new_nickname: String) -> void:
 		changed.emit()
 		return
 	var reply: Dictionary
-	if state == State.READY:
-		reply = await _call(HTTPClient.METHOD_PATCH, "/rest/v1/profiles?id=eq." + user_id.uri_encode(),
+	if not nickname.is_empty():  # профиль уже есть (смена ника или старый ник не латиницей)
+		reply = await _call(HTTPClient.METHOD_PATCH,
+			"/rest/v1/profiles?%s&id=eq.%s" % [PROFILE_FIELDS, user_id.uri_encode()],
 			{"nickname": new_nickname}, true, ["Prefer: return=representation"])
 	else:
-		reply = await _call(HTTPClient.METHOD_POST, "/rest/v1/profiles",
+		reply = await _call(HTTPClient.METHOD_POST, "/rest/v1/profiles?" + PROFILE_FIELDS,
 			{"id": user_id, "nickname": new_nickname}, true, ["Prefer: return=representation"])
 	busy = false
 	if int(reply["code"]) in [200, 201] and reply["data"] is Array and not (reply["data"] as Array).is_empty():
@@ -252,8 +283,23 @@ func check_nickname(value: String) -> String:
 	if value.length() < NICK_MIN or value.length() > NICK_MAX:
 		return UIKit.t("НИК — ОТ %d ДО %d СИМВОЛОВ") % [NICK_MIN, NICK_MAX]
 	if _nick_regex.search(value) == null:
-		return UIKit.t("В НИКЕ — ТОЛЬКО БУКВЫ, ЦИФРЫ И _")
+		return UIKit.t("НИК — ТОЛЬКО ЛАТИНИЦА (A–Z), ЦИФРЫ И _")
 	return ""
+
+
+## Ник подходит по правилам (латиница, цифры, _, длина)
+func is_valid_nickname(value: String) -> bool:
+	return check_nickname(value).is_empty()
+
+
+## Убрать из ника всё, кроме A–Z, a–z, 0–9 и _ (поле ввода ника)
+static func filter_nickname(value: String) -> String:
+	var result: String = ""
+	for character: String in value:
+		var code: int = character.unicode_at(0)
+		if (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or (code >= 48 and code <= 57) or code == 95:
+			result += character
+	return result.left(NICK_MAX)
 
 
 ## Ввести другую почту (после отправки кода)
@@ -307,6 +353,123 @@ func refresh_profile() -> void:
 		await _load_profile()
 	busy = false
 	changed.emit()
+
+
+# ---------- Друзья ----------
+
+## Поиск игроков: число — по ID, иначе — ник начинается с текста. {rows: Array[Dictionary]} или {error}
+func search_players(query: String) -> Dictionary:
+	query = query.strip_edges().trim_prefix("#")
+	if not is_signed_in():
+		return {"error": UIKit.t("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")}
+	var filter: String = ""
+	if query.is_valid_int() and query.length() <= 12:
+		filter = "player_id=eq.%d" % int(query)
+	else:
+		var clean: String = filter_nickname(query)
+		if clean.length() < 2:
+			return {"error": UIKit.t("ВВЕДИ ID ИЛИ НИК (ОТ 2 БУКВ)")}
+		filter = "nickname=ilike.%s*" % clean
+	if not await ensure_session():
+		return {"error": UIKit.t("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")}
+	var reply: Dictionary = await _call(HTTPClient.METHOD_GET,
+		"/rest/v1/profiles?select=player_id,nickname,level&%s&player_id=neq.%d&order=nickname&limit=%d" \
+			% [filter, player_id, SEARCH_LIMIT], null, true)
+	if int(reply["code"]) == 400 and _is_missing_column(reply):
+		friends_unavailable = true
+		return {"error": UIKit.t("НА СЕРВЕРЕ НЕТ ДРУЗЕЙ (ВЫПОЛНИ docs/supabase_friends.sql)")}
+	if int(reply["code"]) != 200 or not reply["data"] is Array:
+		return {"error": reply["error"]}
+	return {"rows": reply["data"]}
+
+
+## Друзья и заявки: {rows: [{player_id, nickname, level, online, room_code, accepted, incoming}]} или {error}
+func get_friends() -> Dictionary:
+	var reply: Dictionary = await _rpc("get_friends", {})
+	if reply.has("error"):
+		return reply
+	return {"rows": reply["data"] if reply["data"] is Array else []}
+
+
+## Заявка в друзья по ID. Пустая строка — ошибка уже в message; иначе текст результата
+func add_friend(target_id: int) -> String:
+	var reply: Dictionary = await _rpc("add_friend", {"target": target_id})
+	if reply.has("error"):
+		return str(reply["error"])
+	match str(reply["data"]):
+		"sent":
+			return UIKit.t("ЗАЯВКА ОТПРАВЛЕНА")
+		"accepted":
+			return UIKit.t("ВЫ ТЕПЕРЬ ДРУЗЬЯ!")
+		"already":
+			return UIKit.t("ЗАЯВКА УЖЕ ОТПРАВЛЕНА")
+		"not_found":
+			return UIKit.t("ИГРОК НЕ НАЙДЕН")
+		"self":
+			return UIKit.t("ЭТО ТЫ :)")
+		"limit":
+			return UIKit.t("СЛИШКОМ МНОГО ДРУЗЕЙ")
+	return UIKit.t("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")
+
+
+func accept_friend(target_id: int) -> String:
+	var reply: Dictionary = await _rpc("accept_friend", {"target": target_id})
+	return str(reply.get("error", ""))
+
+
+## Удалить из друзей, отклонить или отменить заявку
+func remove_friend(target_id: int) -> String:
+	var reply: Dictionary = await _rpc("remove_friend", {"target": target_id})
+	return str(reply.get("error", ""))
+
+
+## Вызов функции сервера (docs/supabase_friends.sql): {data} или {error}
+func _rpc(function_name: String, args: Dictionary) -> Dictionary:
+	if not is_signed_in():
+		return {"error": UIKit.t("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")}
+	if not await ensure_session():
+		return {"error": UIKit.t("СНАЧАЛА ВОЙДИ ПО ПОЧТЕ")}
+	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/rest/v1/rpc/" + function_name, args, true)
+	if int(reply["code"]) == 404 or _is_missing_function(reply):
+		friends_unavailable = true
+		return {"error": UIKit.t("НА СЕРВЕРЕ НЕТ ДРУЗЕЙ (ВЫПОЛНИ docs/supabase_friends.sql)")}
+	if int(reply["code"]) != 200:
+		return {"error": reply["error"]}
+	return {"data": reply["data"]}
+
+
+## «Я в сети»: уровень и комната (код — только если я хост онлайн-комнаты; видят только друзья)
+func _send_presence() -> void:
+	_presence_busy = true
+	var room: String = ""
+	if Net.is_online_room() and Net.is_host() and not Net.in_match:
+		room = Net.room_code
+	var body: Dictionary = {"level": GameState.get_level(), "room_code": null if room.is_empty() else room}
+	if await ensure_session():
+		var reply: Dictionary = await _call(HTTPClient.METHOD_PATCH, "/rest/v1/profiles?id=eq." + user_id.uri_encode(),
+			body, true, ["Prefer: return=minimal"])
+		if int(reply["code"]) == 400 and _is_missing_column(reply):
+			friends_unavailable = true
+			push_warning("Account: на сервере нет столбцов level/room_code — выполни docs/supabase_friends.sql")
+		elif int(reply["code"]) == 400 and _reply_code(reply) == "23514":
+			# Старый ник не по правилам — сервер не даёт менять строку, пока ник не сменят
+			state = State.NEED_NICKNAME
+			changed.emit()
+	_presence_busy = false
+
+
+## Код ошибки PostgREST/Postgres из ответа ("" — нет)
+func _reply_code(reply: Dictionary) -> String:
+	var data: Variant = reply.get("data")
+	return str((data as Dictionary).get("code", "")) if data is Dictionary else ""
+
+
+func _is_missing_column(reply: Dictionary) -> bool:
+	return _reply_code(reply) in ["PGRST204", "42703"]
+
+
+func _is_missing_function(reply: Dictionary) -> bool:
+	return _reply_code(reply) in ["PGRST202", "42883"]
 
 
 # ---------- Облачное сохранение ----------
@@ -394,7 +557,14 @@ func _apply_profile(row: Variant) -> void:
 		return
 	nickname = str((row as Dictionary).get("nickname", ""))
 	player_id = int((row as Dictionary).get("player_id", 0))
-	state = State.READY if not nickname.is_empty() else State.NEED_NICKNAME
+	if nickname.is_empty():
+		state = State.NEED_NICKNAME
+	elif not is_valid_nickname(nickname):
+		state = State.NEED_NICKNAME  # старый ник с кириллицей: друзья ищут по латинице
+		message.emit(UIKit.t("НИК ТЕПЕРЬ ТОЛЬКО ЛАТИНИЦЕЙ — ПРИДУМАЙ НОВЫЙ"))
+	else:
+		state = State.READY
+		_presence_left = minf(_presence_left, 1.0)
 	_save()
 
 
@@ -502,7 +672,7 @@ func _load() -> void:
 	_last_backup = int(file.get_value("cloud", "last_backup", 0))
 	var saved: int = int(file.get_value("account", "state", State.SIGNED_OUT))
 	if not _refresh_token.is_empty() and not user_id.is_empty():
-		state = State.READY if not nickname.is_empty() else State.NEED_NICKNAME
+		state = State.READY if is_valid_nickname(nickname) else State.NEED_NICKNAME
 	elif saved == State.CODE_SENT and not email.is_empty():
 		state = State.CODE_SENT
 	else:

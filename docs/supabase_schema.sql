@@ -1,5 +1,6 @@
 -- Dead Zone: схема онлайна для Supabase (бесплатный план).
 -- Выполнить один раз: Supabase → SQL Editor → New query → вставить всё → Run.
+-- Потом выполнить docs/supabase_friends.sql (друзья, уровень, «в сети»).
 
 -- ID игрока: число по порядку, начиная с 100000
 create sequence if not exists public.player_id_seq start 100000;
@@ -10,7 +11,7 @@ create table if not exists public.profiles (
   nickname text not null,
   created_at timestamptz not null default now(),
   constraint nickname_format check (
-    char_length(nickname) between 3 and 16 and nickname ~ '^[A-Za-zА-Яа-яЁё0-9_]+$'
+    char_length(nickname) between 3 and 16 and nickname ~ '^[A-Za-z0-9_]+$'
   )
 );
 
