@@ -3343,6 +3343,9 @@ msgstr "NOW"
 msgid "СЕМЬЯ СПАСЕНА. А НА СТЕНЕ МАГАЗИНА — НАДПИСЬ МАРКЕРОМ: «Я ЖИВ. ИДУ К ЛЕСУ. Т.»"
 msgstr "THE FAMILY IS SAVED. AND ON THE STORE WALL, IN MARKER: \"I'M ALIVE. HEADING TO THE FOREST. T.\""
 
+msgid "СЕРВЕР ИСЧЕРПАЛ ЛИМИТ ПИСЕМ — ПОПРОБУЙ ЧЕРЕЗ ЧАС"
+msgstr "THE SERVER HIT ITS EMAIL LIMIT — TRY AGAIN IN AN HOUR"
+
 msgid "СЕРВЕР НЕ ОТВЕЧАЕТ"
 msgstr "SERVER NOT RESPONDING"
 

@@ -88,6 +88,10 @@ func seconds_until_resend() -> int:
 
 ## Шаг 1: отправить код на почту (пользователь создаётся сам, если его ещё нет)
 func request_code(new_email: String) -> void:
+	# В поле почты вставили ссылку из письма или адрес после «Sign in» — входим без нового письма
+	if new_email.contains("token=") and new_email.contains("://"):
+		await verify_code(new_email)
+		return
 	new_email = new_email.strip_edges().to_lower()
 	if busy or not _check_configured():
 		return
@@ -454,7 +458,9 @@ func _error_text(code: int, data: Variant) -> String:
 	if data is Dictionary:
 		error_code = str((data as Dictionary).get("error_code", (data as Dictionary).get("code", "")))
 		details = str((data as Dictionary).get("msg", (data as Dictionary).get("message", "")))
-	if code == 429 or error_code == "over_email_send_rate_limit" or error_code == "over_request_rate_limit":
+	if error_code == "over_email_send_rate_limit":
+		return UIKit.t("СЕРВЕР ИСЧЕРПАЛ ЛИМИТ ПИСЕМ — ПОПРОБУЙ ЧЕРЕЗ ЧАС")
+	if code == 429 or error_code == "over_request_rate_limit":
 		return UIKit.t("СЛИШКОМ ЧАСТО — ПОДОЖДИ МИНУТУ")
 	if error_code == "otp_expired" or details.to_lower().contains("expired") or details.to_lower().contains("invalid"):
 		return UIKit.t("КОД НЕВЕРНЫЙ ИЛИ УСТАРЕЛ")

@@ -350,7 +350,7 @@ func _build_sign_in() -> void:
 	UIKit.label("ВВЕДИ ПОЧТУ — ПРИДЁТ ПИСЬМО С КОДОМ", 22, content).modulate = UIKit.DIM
 	var mail_edit := _line_edit(_email_text, "mail@example.com")
 	mail_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
-	mail_edit.max_length = 80
+	mail_edit.max_length = 2000  # можно вставить и ссылку из письма (вход без нового письма)
 	mail_edit.text_changed.connect(func(text: String) -> void: _email_text = text)
 	mail_edit.text_submitted.connect(func(text: String) -> void: Account.request_code(text))
 	content.add_child(mail_edit)
