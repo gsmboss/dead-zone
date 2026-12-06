@@ -119,6 +119,11 @@ func verify_code(code: String) -> void:
 	code = code.strip_edges()
 	if busy or not _check_configured():
 		return
+	# Нажали «Sign in» — браузер открыл адрес сайта (localhost:3000) с токенами после # — вход уже готов
+	var tokens: Dictionary = _link_session(code)
+	if not tokens.is_empty():
+		await _sign_in_with_tokens(tokens)
+		return
 	var body: Dictionary = _link_verify_body(code)
 	if body.is_empty():
 		code = code.replace(" ", "")
@@ -140,10 +145,56 @@ func verify_code(code: String) -> void:
 	changed.emit()
 
 
+## Адрес после перехода по ссылке: …#access_token=…&refresh_token=…&expires_in=… → токены. Пусто — не он
+func _link_session(text: String) -> Dictionary:
+	if not text.contains("access_token=") or not text.contains("refresh_token="):
+		return {}
+	var start: int = text.find("#")
+	if start < 0:
+		start = text.find("?")
+	var params: Dictionary = {}
+	for pair: String in text.substr(start + 1).split("&", false):
+		var parts: PackedStringArray = pair.split("=", true, 1)
+		if parts.size() == 2:
+			params[parts[0]] = parts[1].strip_edges().uri_decode()
+	var access: String = str(params.get("access_token", ""))
+	var refresh: String = str(params.get("refresh_token", ""))
+	if access.is_empty() or refresh.is_empty():
+		return {}
+	var result: Dictionary = {"access_token": access, "refresh_token": refresh}
+	if str(params.get("expires_in", "")).is_valid_int():
+		result["expires_in"] = int(params["expires_in"])
+	if str(params.get("expires_at", "")).is_valid_int():
+		result["expires_at"] = int(params["expires_at"])
+	return result
+
+
+## Вход по готовым токенам: свежая сессия через refresh_token (заодно проверка), затем профиль
+func _sign_in_with_tokens(tokens: Dictionary) -> void:
+	busy = true
+	changed.emit()
+	var reply: Dictionary = await _call(HTTPClient.METHOD_POST, "/auth/v1/token?grant_type=refresh_token",
+		{"refresh_token": str(tokens["refresh_token"])}, false)
+	if int(reply["code"]) != 200 or not reply["data"] is Dictionary:
+		busy = false
+		message.emit(UIKit.t("ССЫЛКА УСТАРЕЛА — ЗАПРОСИ НОВЫЙ КОД"))
+		changed.emit()
+		return
+	_apply_session(reply["data"])
+	if user_id.is_empty():
+		busy = false
+		message.emit(UIKit.t("ССЫЛКА УСТАРЕЛА — ЗАПРОСИ НОВЫЙ КОД"))
+		changed.emit()
+		return
+	await _load_profile()
+	busy = false
+	changed.emit()
+
+
 ## Ссылка из письма → тело запроса /auth/v1/verify с token_hash. Пусто — это не ссылка
 func _link_verify_body(text: String) -> Dictionary:
 	var query_start: int = text.find("?")
-	if query_start < 0 or not text.contains("token="):
+	if query_start < 0 or not text.contains("token=") or text.contains("access_token="):
 		return {}
 	var params: Dictionary = {}
 	for pair: String in text.substr(query_start + 1).split("&", false):

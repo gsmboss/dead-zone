@@ -52,6 +52,16 @@ func _check_magic_link() -> void:
 		_fail("ссылка не разобрана: %s" % str(body))
 	if not Account._link_verify_body("123456").is_empty():
 		_fail("цифровой код принят за ссылку")
+	var page: String = "http://localhost:3000/#access_token=eyJ.a.b&expires_at=1800000000&expires_in=3600" \
+		+ "&refresh_token=r3fr35h&token_type=bearer&type=magiclink"
+	var tokens: Dictionary = Account._link_session(page)
+	if str(tokens.get("access_token", "")) != "eyJ.a.b" or str(tokens.get("refresh_token", "")) != "r3fr35h" \
+			or int(tokens.get("expires_at", 0)) != 1800000000:
+		_fail("адрес после входа не разобран: %s" % str(tokens))
+	if not Account._link_verify_body(page).is_empty():
+		_fail("адрес после входа принят за ссылку из письма")
+	if not Account._link_session("https://x.supabase.co/auth/v1/verify?token=abc&type=magiclink").is_empty():
+		_fail("ссылка из письма принята за адрес после входа")
 
 
 func _check_realtime_parsing() -> void:

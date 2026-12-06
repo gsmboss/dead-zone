@@ -520,8 +520,8 @@ msgstr "ENTER NAME"
 msgid "ВВЕДИ ПОЧТУ — ПРИДЁТ ПИСЬМО С КОДОМ"
 msgstr "ENTER YOUR EMAIL — WE'LL SEND YOU A CODE"
 
-msgid "ВВЕДИ ЦИФРЫ ИЛИ ВСТАВЬ ССЫЛКУ «SIGN IN» ИЗ ПИСЬМА (ДОЛГОЕ НАЖАТИЕ → КОПИРОВАТЬ)"
-msgstr "ENTER THE DIGITS OR PASTE THE «SIGN IN» LINK FROM THE EMAIL (LONG PRESS → COPY)"
+msgid "ВВЕДИ ЦИФРЫ ИЛИ ВСТАВЬ ССЫЛКУ «SIGN IN» ИЗ ПИСЬМА (ДОЛГОЕ НАЖАТИЕ → КОПИРОВАТЬ). УЖЕ НАЖАЛ «SIGN IN»? СКОПИРУЙ АДРЕС ОТКРЫВШЕЙСЯ СТРАНИЦЫ (LOCALHOST…) И ВСТАВЬ СЮДА"
+msgstr "ENTER THE DIGITS OR PASTE THE «SIGN IN» LINK FROM THE EMAIL (LONG PRESS → COPY). ALREADY TAPPED «SIGN IN»? COPY THE ADDRESS OF THE PAGE THAT OPENED (LOCALHOST…) AND PASTE IT HERE"
 
 msgid "ВЕЛОМАСТЕРСКАЯ"
 msgstr "BIKE REPAIR"
@@ -3522,6 +3522,9 @@ msgstr "SPRINT"
 
 msgid "СРЕДНЕЕ"
 msgstr "MEDIUM"
+
+msgid "ССЫЛКА УСТАРЕЛА — ЗАПРОСИ НОВЫЙ КОД"
+msgstr "THE LINK HAS EXPIRED — REQUEST A NEW CODE"
 
 msgid "СТАДО БЕЗ ПАСТУХА РАЗБРЕЛОСЬ ПО СКЛОНАМ. БЕЗ НЕГО ОНИ ПРОСТО МЕРТВЕЦЫ. ОПАСНЫЕ, НО ГЛУПЫЕ."
 msgstr "WITHOUT ITS SHEPHERD THE HERD SCATTERED ACROSS THE SLOPES. WITHOUT HIM THEY ARE JUST THE DEAD. DANGEROUS, BUT DUMB."
