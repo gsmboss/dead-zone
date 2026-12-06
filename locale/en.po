@@ -64,6 +64,9 @@ msgstr "%d COINS"
 msgid "%d за волну + за убитых"
 msgstr "%d per wave + per kill"
 
+msgid "%d–%d СИМВОЛОВ: БУКВЫ, ЦИФРЫ, _"
+msgstr "%d–%d CHARACTERS: LETTERS, DIGITS, _"
+
 msgid "%s\nБЛИЖНИЙ БОЙ"
 msgstr "%s\nMELEE"
 
@@ -457,6 +460,9 @@ msgstr "TO LOBBY"
 msgid "В МАГАЗИНЕ ПЯТЫЙ ДЕНЬ СИДИТ СЕМЬЯ: ОТЕЦ И ДВОЕ ДЕТЕЙ. ЕДЯТ ЧИПСЫ. ДЕТИ СЧАСТЛИВЫ, ОТЕЦ — НЕТ."
 msgstr "A FAMILY HAS BEEN HOLED UP IN THE STORE FOR FIVE DAYS: A FATHER AND TWO KIDS. EATING CHIPS. THE KIDS ARE HAPPY, THE FATHER ISN'T."
 
+msgid "В НИКЕ — ТОЛЬКО БУКВЫ, ЦИФРЫ И _"
+msgstr "NICKNAME: LETTERS, DIGITS AND _ ONLY"
+
 msgid "В ПРОМЗОНЕ ЕСТЬ ХЛАДОКОМБИНАТ №3. ТАМ СТОЯТ ПРОМЫШЛЕННЫЕ ХОЛОДИЛЬНИКИ, КОТОРЫЕ ДЕНИС ГОТОВ РАЗОБРАТЬ НА БЛОКИ И СОБРАТЬ ЗАНОВО. ГЛАЗА У НЕГО ПРИ ЭТОМ ГОРЯТ."
 msgstr "THERE IS COLD STORAGE PLANT NO. 3 IN THE INDUSTRIAL ZONE. IT HAS INDUSTRIAL FREEZERS DENIS IS READY TO TAKE APART AND PUT BACK TOGETHER. HIS EYES LIGHT UP WHEN HE SAYS IT."
 
@@ -498,6 +504,9 @@ msgstr "THE VACCINE HAS GONE SOUTH, KABAN WASHES DISHES, TYOMA IS HERE. UNCLE GO
 
 msgid "ВВЕДИ ИМЯ"
 msgstr "ENTER NAME"
+
+msgid "ВВЕДИ ПОЧТУ — ПРИДЁТ ПИСЬМО С КОДОМ"
+msgstr "ENTER YOUR EMAIL — WE'LL SEND YOU A CODE"
 
 msgid "ВЕЛОМАСТЕРСКАЯ"
 msgstr "BIKE REPAIR"
@@ -583,6 +592,9 @@ msgstr "THE HOWL COMES FROM THE TOP OF THE PASS. THERE, AT AN OLD HIKERS' LODGE,
 msgid "ВОЙТИ"
 msgstr "JOIN"
 
+msgid "ВОЙТИ ПО КОДУ"
+msgstr "JOIN BY CODE"
+
 msgid "ВОЛНА %d"
 msgstr "WAVE %d"
 
@@ -652,6 +664,12 @@ msgstr "SECOND CHANCE!"
 msgid "ВТОРОЙ ШАНС: %d"
 msgstr "SECOND CHANCE: %d"
 
+msgid "ВХОД ПО ПОЧТЕ"
+msgstr "SIGN IN WITH EMAIL"
+
+msgid "ВХОД УСТАРЕЛ — ВОЙДИ СНОВА"
+msgstr "SESSION EXPIRED — SIGN IN AGAIN"
+
 msgid "ВЫ ПОГИБЛИ"
 msgstr "YOU DIED"
 
@@ -687,6 +705,9 @@ msgstr "WIN 15 MISSIONS"
 
 msgid "ВЫЙТИ"
 msgstr "EXIT"
+
+msgid "ВЫЙТИ ИЗ АККАУНТА"
+msgstr "SIGN OUT"
 
 msgid "ВЫЙТИ ИЗ ИГРЫ?"
 msgstr "QUIT THE GAME?"
@@ -928,6 +949,12 @@ msgstr "CITY HOSPITAL NO. 1"
 msgid "ГОРОДСКАЯ БОЛЬНИЦА №1. НА ДВЕРЯХ ТАБЛИЧКА: «ПРИЁМ ПО ЗАПИСИ». НИЖЕ МАРКЕРОМ: «КУСАЮЩИХ НЕ ПРИНИМАЕМ»."
 msgstr "CITY HOSPITAL NO. 1. A SIGN ON THE DOOR: \"APPOINTMENTS ONLY\". BELOW, IN MARKER: \"NO BITERS ALLOWED\"."
 
+msgid "ГОТОВО"
+msgstr "DONE"
+
+msgid "ГОТОВО! ТВОЙ ID: %d"
+msgstr "DONE! YOUR ID: %d"
+
 msgid "ГОША, ТЫ ГЕНИЙ!"
 msgstr "GOSHA, YOU'RE A GENIUS!"
 
@@ -1117,6 +1144,12 @@ msgstr "DRIFT PLAZA"
 msgid "ДРОБОВИК"
 msgstr "SHOTGUN"
 
+msgid "ДРУГАЯ ПОЧТА"
+msgstr "OTHER EMAIL"
+
+msgid "ДРУЗЬЯ ВВОДЯТ КОД И ЖМУТ «ВОЙТИ». ДО 4 ИГРОКОВ. ЛУЧШЕ ЧЕРЕЗ WI-FI: МОБИЛЬНЫЙ ИНТЕРНЕТ ИНОГДА НЕ ПУСКАЕТ ПРЯМОЕ СОЕДИНЕНИЕ."
+msgstr "FRIENDS ENTER THE CODE AND TAP «JOIN». UP TO 4 PLAYERS. WI-FI WORKS BEST: SOME MOBILE NETWORKS BLOCK DIRECT CONNECTIONS."
+
 msgid "ДУЛО"
 msgstr "MUZZLE"
 
@@ -1191,6 +1224,9 @@ msgstr "SO HUNGRY… EVEN ZOMBIES SMELL LIKE MEATBALLS."
 
 msgid "ЕЩЁ РАЗ"
 msgstr "AGAIN"
+
+msgid "ЕЩЁ РАЗ ЧЕРЕЗ %d С"
+msgstr "RESEND IN %d S"
 
 msgid "ЖЁЛТЫЙ"
 msgstr "YELLOW"
@@ -1471,6 +1507,9 @@ msgstr "THE SOURCE"
 msgid "ИЩЕМ ИГРЫ В СЕТИ…"
 msgstr "SEARCHING FOR GAMES…"
 
+msgid "ИЩЕМ КОМНАТУ %s…"
+msgstr "LOOKING FOR ROOM %s…"
+
 msgid "Интро миссии: в бой"
 msgstr "Mission intro: into battle"
 
@@ -1527,6 +1566,9 @@ msgstr "HOW IT ALL BEGAN"
 
 msgid "КАК ИГРАТЬ ВМЕСТЕ: ОДИН ТЕЛЕФОН ВКЛЮЧАЕТ ТОЧКУ ДОСТУПА (ИЛИ ВСЕ В ОДНОЙ WI-FI СЕТИ) "
 msgstr "HOW TO PLAY TOGETHER: ONE PHONE TURNS ON A HOTSPOT (OR EVERYONE IS ON ONE WI-FI NETWORK) "
+
+msgid "КАК ИГРАТЬ ПО ИНТЕРНЕТУ: ОДИН НАЖИМАЕТ «СОЗДАТЬ КОМНАТУ» И ГОВОРИТ ДРУЗЬЯМ КОД. "
+msgstr "HOW TO PLAY ONLINE: ONE PLAYER TAPS «CREATE ROOM» AND SHARES THE CODE. "
 
 msgid "КАМЕРА"
 msgstr "CAMERA"
@@ -1606,14 +1648,35 @@ msgstr "WHEN ACTIVE"
 msgid "КОГТИ — УКУС ИЛИ УДАР ЗОМБИ, ПРИЦЕЛ — ВЫСТРЕЛ ИГРОКА, ЗВЕЗДА — ВЗРЫВ ИЛИ ОГОНЬ, "
 msgstr "CLAWS — ZOMBIE BITE OR HIT, CROSSHAIR — PLAYER SHOT, STAR — EXPLOSION OR FIRE, "
 
+msgid "КОД ИЗ ПИСЬМА"
+msgstr "CODE FROM THE EMAIL"
+
+msgid "КОД КОМНАТЫ — %d СИМВОЛОВ"
+msgstr "ROOM CODE IS %d CHARACTERS"
+
+msgid "КОД КОМНАТЫ: %s"
+msgstr "ROOM CODE: %s"
+
 msgid "КОД НЕ ПОДХОДИТ: ПРОВЕРЬ, ЧТО СКОПИРОВАН ЦЕЛИКОМ"
 msgstr "THE CODE DOESN'T WORK: MAKE SURE IT WAS COPIED IN FULL"
+
+msgid "КОД НЕВЕРНЫЙ ИЛИ УСТАРЕЛ"
+msgstr "WRONG OR EXPIRED CODE"
+
+msgid "КОД ОТПРАВЛЕН НА %s"
+msgstr "CODE SENT TO %s"
+
+msgid "КОД СКОПИРОВАН"
+msgstr "CODE COPIED"
 
 msgid "КОД СКОПИРОВАН (%d ЗНАКОВ). СОХРАНИ ЕГО В НАДЁЖНОМ МЕСТЕ"
 msgstr "CODE COPIED (%d CHARACTERS). KEEP IT SOMEWHERE SAFE"
 
 msgid "КОД СОХРАНЕНИЯ — ВЕСЬ ТВОЙ ПРОГРЕСС ОДНОЙ СТРОКОЙ. СКОПИРУЙ ЕГО, ОТПРАВЬ СЕБЕ (TELEGRAM, ЗАМЕТКИ) И ВСТАВЬ НА ДРУГОМ ТЕЛЕФОНЕ ИЛИ ПОСЛЕ ПЕРЕУСТАНОВКИ ИГРЫ."
 msgstr "THE SAVE CODE IS ALL YOUR PROGRESS IN ONE LINE. COPY IT, SEND IT TO YOURSELF (TELEGRAM, NOTES) AND PASTE IT ON ANOTHER PHONE OR AFTER REINSTALLING THE GAME."
+
+msgid "КОД — ЭТО %d ЦИФР ИЗ ПИСЬМА"
+msgstr "THE CODE IS %d DIGITS FROM THE EMAIL"
 
 msgid "КОКТЕЙЛЬ МОЛОТОВА"
 msgstr "MOLOTOV COCKTAIL"
@@ -1629,6 +1692,15 @@ msgstr "THE CONVOY IS SAVED: THREE ADULTS AND A GOAT NAMED ZINA. NOBODY ASKED FO
 
 msgid "КОМАНДЫ"
 msgstr "TEAMS"
+
+msgid "КОМНАТА %s НЕ НАЙДЕНА"
+msgstr "ROOM %s NOT FOUND"
+
+msgid "КОМНАТА %s ОТКРЫТА — СКАЖИ КОД ДРУЗЬЯМ"
+msgstr "ROOM %s IS OPEN — SHARE THE CODE"
+
+msgid "КОМНАТЕ %s"
+msgstr "ROOM %s"
 
 msgid "КОМПЕНСАТОР"
 msgstr "COMPENSATOR"
@@ -1650,6 +1722,9 @@ msgstr "CONTAINER №7"
 
 msgid "КОНТУР"
 msgstr "OUTLINE"
+
+msgid "КОПИРОВАТЬ"
+msgstr "COPY"
 
 msgid "КОПЬЁ"
 msgstr "SPEAR"
@@ -2149,6 +2224,9 @@ msgstr "A BLUE SCARF STILL HANGS ON THE BRIDGE RAILING. MOM'S. TYOMA AND I TIED 
 msgid "НА СЕГОДНЯ ЭФИР ЗАКОНЧЕН"
 msgstr "THAT'S ALL FOR TODAY'S BROADCAST"
 
+msgid "НА СЕРВЕРЕ НЕТ ТАБЛИЦЫ PROFILES (СМ. docs/ONLINE_SETUP.md)"
+msgstr "NO PROFILES TABLE ON THE SERVER (SEE docs/ONLINE_SETUP.md)"
+
 msgid "НА УЛИЦЕ ПЕРЕД ВХОДОМ — ВСЯ БАНДА: ОБРЕЗЫ, ВИНТОВКИ, КРАСНЫЕ ПЛАТКИ. И ЗОМБИ, КОТОРЫЕ ПРИШЛИ НА ШУМ."
 msgstr "ON THE STREET OUTSIDE THE ENTRANCE — THE WHOLE GANG: SAWED-OFFS, RIFLES, RED BANDANAS. AND ZOMBIES THAT CAME FOR THE NOISE."
 
@@ -2236,11 +2314,17 @@ msgstr "COULDN'T CONNECT"
 msgid "НЕ УДАЛОСЬ СОБРАТЬ КОД"
 msgstr "COULDN'T BUILD THE CODE"
 
+msgid "НЕ УДАЛОСЬ СОЕДИНИТЬСЯ НАПРЯМУЮ — ПОПРОБУЙ ДРУГУЮ СЕТЬ (WI-FI)"
+msgstr "DIRECT CONNECTION FAILED — TRY ANOTHER NETWORK (WI-FI)"
+
 msgid "НЕ УДАЛОСЬ СОЗДАТЬ ИГРУ (%s)"
 msgstr "COULDN'T CREATE GAME (%s)"
 
 msgid "НЕ ХВАТАЕТ ШЕСТИ РЕАКТИВОВ. ОНИ НА АПТЕЧНОМ СКЛАДЕ У ПРОСПЕКТА. ТАМ ЖЕ, ПО СЛУХАМ, ДО СИХ ПОР СИДИТ АПТЕКАРША НИНА И НЕ ОТПУСКАЕТ БЕЗ РЕЦЕПТА."
 msgstr "WE'RE SIX REAGENTS SHORT. THEY'RE AT THE PHARMACY WAREHOUSE ON THE AVENUE. RUMOR HAS IT NINA THE PHARMACIST IS STILL THERE AND WON'T GIVE ANYTHING OUT WITHOUT A PRESCRIPTION."
+
+msgid "НЕВЕРНАЯ ПОЧТА"
+msgstr "INVALID EMAIL"
 
 msgid "НЕВЕРНЫЙ IP: %s"
 msgstr "INVALID IP: %s"
@@ -2263,14 +2347,32 @@ msgstr "UNBREAKABLE"
 msgid "НЕТ МЕСТ — РАСШИРЬ УБЕЖИЩЕ"
 msgstr "NO BEDS — EXPAND THE SHELTER"
 
+msgid "НЕТ ПЛАГИНА WEBRTC"
+msgstr "WEBRTC PLUGIN MISSING"
+
+msgid "НЕТ ПЛАГИНА WEBRTC (addons/webrtc)"
+msgstr "WEBRTC PLUGIN MISSING (addons/webrtc)"
+
 msgid "НЕТ СЕТИ"
 msgstr "NO NETWORK"
+
+msgid "НЕТ СЕТИ — ПРОВЕРЬ ИНТЕРНЕТ"
+msgstr "NO NETWORK — CHECK YOUR INTERNET"
 
 msgid "НЕТ СЕТИ: ПОДКЛЮЧИСЬ К ТОЧКЕ ДОСТУПА ДРУГА"
 msgstr "NO NETWORK: CONNECT TO YOUR FRIEND'S HOTSPOT"
 
 msgid "НИЗКОЕ"
 msgstr "LOW"
+
+msgid "НИК"
+msgstr "NICKNAME"
+
+msgid "НИК ЗАНЯТ — ПРИДУМАЙ ДРУГОЙ"
+msgstr "NICKNAME TAKEN — TRY ANOTHER"
+
+msgid "НИК — ОТ %d ДО %d СИМВОЛОВ"
+msgstr "NICKNAME: %d TO %d CHARACTERS"
 
 msgid "НИНА"
 msgstr "NINA"
@@ -2295,6 +2397,9 @@ msgstr "NEW DAILY QUESTS"
 
 msgid "НОВЫЙ ДОМ"
 msgstr "NEW HOUSE"
+
+msgid "НОВЫЙ НИК"
+msgstr "NEW NICKNAME"
 
 msgid "НОВЫЙ РЕКОРД!"
 msgstr "NEW RECORD!"
@@ -2419,6 +2524,15 @@ msgstr "CUTSCENE VOICE-OVER"
 msgid "ОНИ ОТДАЛИ НАМ КЛЮЧИ ОТ ВОРОТ И КАРТУ ПОРТА: ГДЕ КАНИСТРЫ, ГДЕ МАЯК, ГДЕ «НАДЕЖДА». И ГДЕ ЛУЧШЕ НЕ ХОДИТЬ НОЧЬЮ."
 msgstr "THEY GAVE US THE GATE KEYS AND A MAP OF THE PORT: WHERE THE FUEL CANS ARE, WHERE THE LIGHTHOUSE IS, WHERE THE NADEZHDA IS. AND WHERE NOT TO GO AT NIGHT."
 
+msgid "ОНЛАЙН"
+msgstr "ONLINE"
+
+msgid "ОНЛАЙН ЕЩЁ НЕ НАСТРОЕН: НУЖЕН СЕРВЕР (online/online_config.tres)"
+msgstr "ONLINE IS NOT SET UP YET: SERVER NEEDED (online/online_config.tres)"
+
+msgid "ОНЛАЙН НЕ НАСТРОЕН"
+msgstr "ONLINE IS NOT SET UP"
+
 msgid "ОПАСНОСТЬ"
 msgstr "DANGER"
 
@@ -2476,6 +2590,9 @@ msgstr "CANCEL"
 msgid "ОТПЛЫВАЕМ НА РАССВЕТЕ. ПАЛЫЧ ВЫВЕДЕТ КОРАБЛЬ ЗА РИФЫ НА СВОЕЙ ЛОДКЕ. МАЯК ОСТАВИЛИ ГОРЕТЬ: ПУСТЬ ТЕ, КТО ЕЩЁ В ПУТИ, ЗНАЮТ, КУДА ИДТИ."
 msgstr "WE SAIL AT DAWN. PALYCH WILL GUIDE THE SHIP PAST THE REEFS IN HIS BOAT. WE LEFT THE LIGHTHOUSE ON: LET THOSE STILL ON THE ROAD KNOW WHERE TO GO."
 
+msgid "ОТПРАВИТЬ ЕЩЁ РАЗ"
+msgstr "RESEND"
+
 msgid "ОХОТА"
 msgstr "HUNT"
 
@@ -2493,6 +2610,9 @@ msgstr "DRIFT POINTS"
 
 msgid "ОШИБКА ПОДКЛЮЧЕНИЯ (%s)"
 msgstr "CONNECTION ERROR (%s)"
+
+msgid "ОШИБКА СЕРВЕРА (%d)"
+msgstr "SERVER ERROR (%d)"
 
 msgid "Обед раз в день: %d ящ. (ящик кормит %d человек). День без обеда — настроение −%d"
 msgstr "Lunch once a day: %d crates (a crate feeds %d people). A day without lunch — mood −%d"
@@ -2602,6 +2722,9 @@ msgstr "PISTOL"
 msgid "ПИСТОЛЕТ-ПУЛЕМЁТ"
 msgstr "SMG"
 
+msgid "ПИСЬМО ОТПРАВЛЕНО НА %s (ПРОВЕРЬ И «СПАМ»)"
+msgstr "EMAIL SENT TO %s (CHECK SPAM TOO)"
+
 msgid "ПЛАН КАБАНА: ВКЛЮЧИТЬ РЕВУН У МОСТА В ДЕНЬ, КОГДА ПРИДЁТ КОРАБЛЬ, И ЗАБРАТЬ ВАКЦИНУ В СУМАТОХЕ. ПЛАН ГЛУПЫЙ, НО ГРОМКИЙ."
 msgstr "KABAN'S PLAN: SWITCH ON THE HOWLER AT THE BRIDGE THE DAY THE SHIP ARRIVES AND GRAB THE VACCINE IN THE CHAOS. A STUPID PLAN, BUT A LOUD ONE."
 
@@ -2616,6 +2739,9 @@ msgstr "THE PRISONERS WERE TAKEN TO THE CITY CENTER. TO REACH THE BARON'S LAIR, 
 
 msgid "ПЛОСКИЕ"
 msgstr "FLAT"
+
+msgid "ПО WI-FI"
+msgstr "WI-FI"
 
 msgid "ПО СЕТИ"
 msgstr "ONLINE"
@@ -2658,6 +2784,12 @@ msgstr "CONNECTING TO %s…"
 
 msgid "ПОДКЛЮЧЕНО К %s"
 msgstr "CONNECTED TO %s"
+
+msgid "ПОДОЖДИ %d С И ОТПРАВЬ ЕЩЁ РАЗ"
+msgstr "WAIT %d S AND RESEND"
+
+msgid "ПОДОЖДИ…"
+msgstr "PLEASE WAIT…"
 
 msgid "ПОДПИСАТЬСЯ"
 msgstr "FOLLOW"
@@ -2721,6 +2853,9 @@ msgstr "CLAIMED"
 
 msgid "ПОЛУЧЕНО %d ИЗ %d"
 msgstr "UNLOCKED %d OF %d"
+
+msgid "ПОЛУЧИТЬ КОД"
+msgstr "GET CODE"
 
 msgid "ПОМОГИТЕ!"
 msgstr "HELP!"
@@ -2793,6 +2928,9 @@ msgstr "TYOMA IS GIVING THE SHOTS: \"I SAW IRINA DO IT. THREE TIMES.\" GRANNY SH
 
 msgid "ПРИВИВКИ ПОЛУЧИЛ ВЕСЬ ЛАГЕРЬ. ТЕПЕРЬ ОБ ЭТОМ НАДО РАССКАЗАТЬ ОСТАЛЬНЫМ. ЛЕВ СМОТРИТ НА КАРТУ И ТЫЧЕТ ПАЛЬЦЕМ В ЛЕС: ТАМ ВЫШКА."
 msgstr "THE WHOLE CAMP GOT VACCINATED. NOW EVERYONE ELSE NEEDS TO KNOW. LEV LOOKS AT THE MAP AND POKES HIS FINGER AT THE FOREST: THERE IS A TOWER THERE."
+
+msgid "ПРИДУМАЙ НИК"
+msgstr "CHOOSE A NICKNAME"
 
 msgid "ПРИПАСЫ"
 msgstr "SUPPLIES"
@@ -3133,6 +3271,9 @@ msgstr "RESET ALL SETTINGS"
 msgid "СВОЁ"
 msgstr "CUSTOM"
 
+msgid "СВЯЗЬ С СЕРВЕРОМ ПОТЕРЯНА"
+msgstr "LOST CONNECTION TO SERVER"
+
 msgid "СГЛАЖИВАНИЕ"
 msgstr "SMOOTHING"
 
@@ -3168,6 +3309,12 @@ msgstr "NOW"
 
 msgid "СЕМЬЯ СПАСЕНА. А НА СТЕНЕ МАГАЗИНА — НАДПИСЬ МАРКЕРОМ: «Я ЖИВ. ИДУ К ЛЕСУ. Т.»"
 msgstr "THE FAMILY IS SAVED. AND ON THE STORE WALL, IN MARKER: \"I'M ALIVE. HEADING TO THE FOREST. T.\""
+
+msgid "СЕРВЕР НЕ ОТВЕЧАЕТ"
+msgstr "SERVER NOT RESPONDING"
+
+msgid "СЕРВЕР НЕ ПУСТИЛ В КОМНАТУ"
+msgstr "SERVER DENIED ROOM ACCESS"
 
 msgid "СЕРЕБРО"
 msgstr "SILVER"
@@ -3214,17 +3361,26 @@ msgstr "THE NEXT MORNING"
 msgid "СЛЕЖКА"
 msgstr "FOLLOW"
 
+msgid "СЛИШКОМ ЧАСТО — ПОДОЖДИ МИНУТУ"
+msgstr "TOO OFTEN — WAIT A MINUTE"
+
 msgid "СМЕНИ ОРУЖИЕ: КЛАВИША Q"
 msgstr "SWITCH WEAPON: Q KEY"
 
 msgid "СМЕНИ ОРУЖИЕ: НОЖ ↔ ПИСТОЛЕТ"
 msgstr "SWITCH WEAPON: KNIFE ↔ PISTOL"
 
+msgid "СМЕНИТЬ НИК"
+msgstr "CHANGE NICKNAME"
+
 msgid "СНАЙПЕР"
 msgstr "SNIPER"
 
 msgid "СНАРЯЖЕНИЕ"
 msgstr "GEAR"
+
+msgid "СНАЧАЛА ВОЙДИ ПО ПОЧТЕ"
+msgstr "SIGN IN WITH EMAIL FIRST"
 
 msgid "СНАЧАЛА КУПИ ЭТУ МАШИНУ НА ВКЛАДКЕ «МАШИНЫ»"
 msgstr "BUY THIS CAR FIRST ON THE \"CARS\" TAB"
@@ -3265,8 +3421,17 @@ msgstr "EVENT OF THE DAY: %s — %s"
 msgid "СОБЫТИЕ НЕДЕЛИ: %s"
 msgstr "WEEKLY EVENT: %s"
 
+msgid "СОЕДИНЯЕМСЯ…"
+msgstr "CONNECTING…"
+
+msgid "СОЗДАЁМ КОМНАТУ…"
+msgstr "CREATING ROOM…"
+
 msgid "СОЗДАТЬ ИГРУ"
 msgstr "CREATE GAME"
+
+msgid "СОЗДАТЬ КОМНАТУ"
+msgstr "CREATE ROOM"
 
 msgid "СОХРАНЕНИЕ"
 msgstr "SAVE"
@@ -3570,6 +3735,9 @@ msgstr "HIKERS' LODGE"
 
 msgid "ТУРЕЛЬ"
 msgstr "TURRET"
+
+msgid "ТЫ: %s  •  ID %d"
+msgstr "YOU: %s  •  ID %d"
 
 msgid "ТЮНИНГ"
 msgstr "TUNING"
