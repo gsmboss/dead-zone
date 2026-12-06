@@ -1,0 +1,12 @@
+<!-- Шаблон письма Supabase с кодом входа (Authentication → Emails).
+     Вставить в шаблоны «Magic Link» и «Confirm signup» (тема: Dead Zone — код входа {{ .Token }}).
+     {{ .Token }} — цифровой код; игра принимает 6–10 цифр. -->
+<div style="font-family:Arial,sans-serif;background:#0b1a2b;color:#ffffff;padding:24px;text-align:center">
+  <h2 style="color:#ff8a3d;margin:0 0 12px">DEAD ZONE</h2>
+  <p style="margin:0 0 8px">Твой код входа / Your sign-in code:</p>
+  <p style="font-size:36px;font-weight:bold;letter-spacing:8px;margin:12px 0;color:#ffd34d">{{ .Token }}</p>
+  <p style="margin:0;color:#9fb3c8;font-size:13px">Введи его в игре. Код действует 1 час.<br>
+  Enter it in the game. The code is valid for 1 hour.</p>
+  <p style="margin:16px 0 0;color:#6c7f93;font-size:12px">Если ты не входил в Dead Zone — просто удали письмо.<br>
+  If you didn't try to sign in to Dead Zone, just delete this email.</p>
+</div>

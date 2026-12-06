@@ -1410,5 +1410,6 @@
  "КОД — ЭТО %d ЦИФР ИЗ ПИСЬМА (ИЛИ ВСТАВЬ ССЫЛКУ ИЗ ПИСЬМА)": "THE CODE IS %d DIGITS FROM THE EMAIL (OR PASTE THE LINK FROM IT)",
  "ВВЕДИ ЦИФРЫ ИЛИ ВСТАВЬ ССЫЛКУ «SIGN IN» ИЗ ПИСЬМА (ДОЛГОЕ НАЖАТИЕ → КОПИРОВАТЬ). УЖЕ НАЖАЛ «SIGN IN»? СКОПИРУЙ АДРЕС ОТКРЫВШЕЙСЯ СТРАНИЦЫ (LOCALHOST…) И ВСТАВЬ СЮДА": "ENTER THE DIGITS OR PASTE THE «SIGN IN» LINK FROM THE EMAIL (LONG PRESS → COPY). ALREADY TAPPED «SIGN IN»? COPY THE ADDRESS OF THE PAGE THAT OPENED (LOCALHOST…) AND PASTE IT HERE",
  "ССЫЛКА УСТАРЕЛА — ЗАПРОСИ НОВЫЙ КОД": "THE LINK HAS EXPIRED — REQUEST A NEW CODE",
- "СЕРВЕР ИСЧЕРПАЛ ЛИМИТ ПИСЕМ — ПОПРОБУЙ ЧЕРЕЗ ЧАС": "THE SERVER HIT ITS EMAIL LIMIT — TRY AGAIN IN AN HOUR"
+ "СЕРВЕР ИСЧЕРПАЛ ЛИМИТ ПИСЕМ — ПОПРОБУЙ ЧЕРЕЗ ЧАС": "THE SERVER HIT ITS EMAIL LIMIT — TRY AGAIN IN AN HOUR",
+ "ВВЕДИ КОД ИЗ ПИСЬМА": "ENTER THE CODE FROM THE EMAIL"
 }

@@ -517,6 +517,9 @@ msgstr "THE VACCINE HAS GONE SOUTH, KABAN WASHES DISHES, TYOMA IS HERE. UNCLE GO
 msgid "ВВЕДИ ИМЯ"
 msgstr "ENTER NAME"
 
+msgid "ВВЕДИ КОД ИЗ ПИСЬМА"
+msgstr "ENTER THE CODE FROM THE EMAIL"
+
 msgid "ВВЕДИ ПОЧТУ — ПРИДЁТ ПИСЬМО С КОДОМ"
 msgstr "ENTER YOUR EMAIL — WE'LL SEND YOU A CODE"
 
