@@ -119,6 +119,8 @@ var _laser_dot: MeshInstance3D
 var _laser_from: Vector3 = Vector3.ZERO
 var _view_instance: Node3D
 var _model_rest: Vector3 = Vector3.ZERO
+## Форма текущей вью-модели в осях менеджера (кончик ствола, верх, низ) — см. _get_gun_geometry
+var _gun_geometry: Dictionary = {}
 var _fallback_rest: Vector3 = Vector3.ZERO
 var _fallback_muzzle: Vector3 = Vector3.ZERO
 var _fallback_rotation: Vector3 = Vector3.ZERO
@@ -402,11 +404,18 @@ func _apply_view_model(weapon: WeaponData) -> void:
 			_model_base_rotation = weapon.model_rotation_degrees
 			if gun_model != null:
 				gun_model.visible = false
+			# Срез ствола: из локальных координат модели в координаты менеджера. Если muzzle_position
+			# не попадает в ствол (у части моделей он у приклада), — кончик ствола по вершинам модели
+			var muzzle: Vector3 = instance.transform * weapon.muzzle_position
+			var gun := _get_gun_geometry(weapon)
+			if not gun.is_empty() and not weapon.is_melee:
+				var tip: Vector3 = gun["tip"]
+				if muzzle.distance_to(tip) > float(gun["length"]) * MUZZLE_TOLERANCE:
+					muzzle = tip
 			if muzzle_flash != null:
-				# Срез ствола: из локальных координат модели в координаты менеджера
-				muzzle_flash.position = instance.transform * weapon.muzzle_position
+				muzzle_flash.position = muzzle
 			if _flash_sprite != null:
-				_flash_sprite.position = instance.transform * weapon.muzzle_position
+				_flash_sprite.position = muzzle
 				_flash_sprite.scale = Vector3.ONE * VIEW_MODEL_SHRINK
 
 	if _view_instance == null:
@@ -438,6 +447,7 @@ func _clear_view_model() -> void:
 	if _view_instance != null and is_instance_valid(_view_instance):
 		_view_instance.queue_free()
 	_view_instance = null
+	_gun_geometry = {}
 	if _attachment_holder != null and is_instance_valid(_attachment_holder):
 		_attachment_holder.queue_free()
 	_attachment_holder = null
@@ -451,56 +461,166 @@ func _clear_view_model() -> void:
 ## Размеры обвесов (до уменьшения вью-модели), метры
 const SILENCER_SIZE: Vector2 = Vector2(0.024, 0.2)    # радиус, длина
 const COMPENSATOR_SIZE: Vector2 = Vector2(0.028, 0.07)
-## Коллиматор: доля длины ствола назад от среза и высота над срезом
-const RED_DOT_BACK: float = 0.7
-const RED_DOT_UP: float = 0.05
-## Лазер и рукоять: доля длины назад и глубина под срезом
-const UNDER_BACK: float = 0.3
-const UNDER_DOWN: float = 0.04
+## Коллиматор: доля длины оружия назад от кончика ствола
+const RED_DOT_BACK: float = 0.6
+## Лазер и рукоять: доля длины назад от кончика (под стволом)
+const LASER_BACK: float = 0.18
+const GRIP_BACK: float = 0.3
+## Кончик ствола — вершины не дальше этой доли длины от самого переднего края
+const TIP_SLICE: float = 0.04
+## muzzle_position дальше этой доли длины от кончика ствола — считаем неверным
+const MUZZLE_TOLERANCE: float = 0.2
+## Не больше стольких вершин на расчёт формы (раз на смену ствола)
+const GEOMETRY_MAX_POINTS: int = 6000
 const LASER_RANGE: float = 40.0
 const LASER_COLOR: Color = Color(1.0, 0.1, 0.08)
 
 
+## Форма вью-модели в осях менеджера (−Z — вперёд), в покое. Считается по вершинам мешей
+## один раз на смену ствола: {tip, length, radius, top_y, sight_z, under_y, laser_z, grip_z}.
+## Пусто — модели нет или в ней нет вершин (тогда обвесы ставятся по muzzle_position)
+func _get_gun_geometry(weapon: WeaponData) -> Dictionary:
+	if not _gun_geometry.is_empty():
+		return _gun_geometry
+	if _view_instance == null or not is_instance_valid(_view_instance):
+		return {}
+	var points := PackedVector3Array()
+	for node: Node in _view_instance.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null or not mesh_instance.visible:
+			continue
+		# Из осей меша в оси менеджера: цепочка родителей до корня модели + сама модель
+		var xform: Transform3D = mesh_instance.transform
+		var parent: Node = mesh_instance.get_parent()
+		while parent != null and parent != _view_instance:
+			var parent_3d := parent as Node3D
+			if parent_3d != null:
+				xform = parent_3d.transform * xform
+			parent = parent.get_parent()
+		xform = _view_instance.transform * xform
+		var mesh: Mesh = mesh_instance.mesh
+		for surface: int in mesh.get_surface_count():
+			var arrays: Array = mesh.surface_get_arrays(surface)
+			if arrays.size() <= Mesh.ARRAY_VERTEX or arrays[Mesh.ARRAY_VERTEX] == null:
+				continue
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var step: int = maxi(1, ceili(float(vertices.size()) / float(GEOMETRY_MAX_POINTS)))
+			for i: int in range(0, vertices.size(), step):
+				points.append(xform * vertices[i])
+	if points.size() < 8:
+		push_warning("WeaponManager: у модели '%s' нет вершин — обвесы по muzzle_position" % weapon.display_name)
+		return {}
+	var z_min: float = INF
+	var z_max: float = -INF
+	for point: Vector3 in points:
+		z_min = minf(z_min, point.z)
+		z_max = maxf(z_max, point.z)
+	var length: float = maxf(z_max - z_min, 0.01)
+	# Кончик ствола: средняя точка самого переднего среза
+	var tip_sum := Vector2.ZERO
+	var tip_count: int = 0
+	var tip_limit: float = z_min + length * TIP_SLICE
+	for point: Vector3 in points:
+		if point.z <= tip_limit:
+			tip_sum += Vector2(point.x, point.y)
+			tip_count += 1
+	var tip_xy: Vector2 = tip_sum / float(maxi(tip_count, 1))
+	var radius: float = 0.0
+	for point: Vector3 in points:
+		if point.z <= tip_limit:
+			radius = maxf(radius, Vector2(point.x, point.y).distance_to(tip_xy))
+	# Верх (под коллиматор) — в задней половине у оси ствола; низ (лазер, рукоять) — под стволом спереди
+	var sight_z: float = z_min + length * RED_DOT_BACK
+	var laser_z: float = z_min + length * LASER_BACK
+	var grip_z: float = z_min + length * GRIP_BACK
+	var band: float = length * 0.08
+	var top_y: float = -INF
+	var under_y: float = INF
+	for point: Vector3 in points:
+		if absf(point.x - tip_xy.x) > length * 0.15:
+			continue
+		if absf(point.z - sight_z) <= band:
+			top_y = maxf(top_y, point.y)
+		if point.z >= z_min + length * 0.08 and point.z <= grip_z + band:
+			under_y = minf(under_y, point.y)
+	if top_y == -INF:
+		top_y = tip_xy.y + radius
+	if under_y == INF:
+		under_y = tip_xy.y - radius
+	_gun_geometry = {
+		"tip": Vector3(tip_xy.x, tip_xy.y, z_min),
+		"length": length,
+		"radius": radius,
+		"top_y": top_y,
+		"sight_z": sight_z,
+		"under_y": under_y,
+		"laser_z": laser_z,
+		"grip_z": grip_z,
+	}
+	return _gun_geometry
+
+
 ## Примитивы обвесов. Узел-держатель — ребёнок модели (качается и наклоняется с ней),
-## но в осях и масштабе менеджера: −Z — вперёд по стволу
+## но в осях и масштабе менеджера: −Z — вперёд по стволу, начало — кончик ствола
 func _build_attachments(weapon: WeaponData) -> void:
-	if _current_model == null or weapon.attachment_looks.is_empty():
+	if _current_model == null or weapon.attachment_looks.is_empty() or weapon.is_melee:
 		return
 	var k: float = _offset_scale()
-	# Модель ещё в покое (опускание при смене ствола — позже): срез ствола в осях менеджера
-	var muzzle: Vector3 = _view_instance.transform * weapon.muzzle_position if _view_instance != null \
-		else _fallback_muzzle
 	var rest := Transform3D(_current_model.basis, _model_rest)
+	var gun := _get_gun_geometry(weapon)
+	var muzzle: Vector3
+	var sight_at: Vector3
+	var laser_at: Vector3
+	var grip_at: Vector3
+	var tube_radius: float = 0.0
+	if not gun.is_empty():
+		muzzle = gun["tip"]
+		var top_y: float = gun["top_y"]
+		var under_y: float = gun["under_y"]
+		# Всё — относительно кончика ствола (начала держателя)
+		sight_at = Vector3(0.0, top_y - muzzle.y + 0.006 * k, float(gun["sight_z"]) - muzzle.z)
+		laser_at = Vector3(0.0, under_y - muzzle.y - 0.01 * k, float(gun["laser_z"]) - muzzle.z)
+		grip_at = Vector3(0.0, under_y - muzzle.y - 0.035 * k, float(gun["grip_z"]) - muzzle.z)
+		tube_radius = float(gun["radius"]) * 1.15
+	else:
+		# Запасной вариант: по muzzle_position и доле длины до точки крепления модели
+		muzzle = _view_instance.transform * weapon.muzzle_position if _view_instance != null \
+			else _fallback_muzzle
+		var length: float = clampf(absf(muzzle.z - _model_rest.z), 0.08 * k, 0.6)
+		sight_at = Vector3(0.0, 0.05 * k, length * 0.7)
+		laser_at = Vector3(0.0, -0.04 * k, length * 0.3)
+		grip_at = Vector3(0.0, -0.08 * k, length * 0.45)
 	_attachment_holder = Node3D.new()
 	_attachment_holder.name = "Attachments"
 	_current_model.add_child(_attachment_holder)
 	_attachment_holder.transform = rest.affine_inverse() * Transform3D(Basis.IDENTITY, muzzle)
-	# Длина ствола: от среза до точки крепления модели (по оси вперёд)
-	var length: float = clampf(absf(muzzle.z - _model_rest.z), 0.08 * k, 0.6)
 	var metal := _attachment_material(Color(0.12, 0.12, 0.13), 0.0)
 	for look: int in weapon.attachment_looks:
 		match look:
 			AttachmentData.Look.SILENCER:
-				_add_tube(SILENCER_SIZE * k, metal)
+				var silencer: Vector2 = SILENCER_SIZE * k
+				silencer.x = clampf(maxf(silencer.x, tube_radius), silencer.x, silencer.x * 2.0)
+				_add_tube(silencer, metal)
 			AttachmentData.Look.COMPENSATOR:
-				_add_tube(COMPENSATOR_SIZE * k, _attachment_material(Color(0.35, 0.33, 0.3), 0.0))
+				var compensator: Vector2 = COMPENSATOR_SIZE * k
+				compensator.x = clampf(maxf(compensator.x, tube_radius), compensator.x, compensator.x * 2.0)
+				_add_tube(compensator, _attachment_material(Color(0.35, 0.33, 0.3), 0.0))
 			AttachmentData.Look.RED_DOT:
 				var sight := Node3D.new()
-				sight.position = Vector3(0.0, RED_DOT_UP * k, length * RED_DOT_BACK)
+				sight.position = sight_at
 				_attachment_holder.add_child(sight)
-				_add_box(sight, Vector3(0.03, 0.012, 0.06) * k, Vector3(0.0, 0.0, 0.0), metal)
-				_add_box(sight, Vector3(0.032, 0.034, 0.006) * k, Vector3(0.0, 0.02 * k, -0.025 * k), metal)
-				_add_box(sight, Vector3(0.032, 0.034, 0.006) * k, Vector3(0.0, 0.02 * k, 0.025 * k), metal)
-				var dot := _add_sphere(sight, 0.004 * k, Vector3(0.0, 0.022 * k, -0.02 * k),
+				_add_box(sight, Vector3(0.03, 0.012, 0.06) * k, Vector3(0.0, 0.006 * k, 0.0), metal)
+				_add_box(sight, Vector3(0.032, 0.034, 0.006) * k, Vector3(0.0, 0.026 * k, -0.025 * k), metal)
+				_add_box(sight, Vector3(0.032, 0.034, 0.006) * k, Vector3(0.0, 0.026 * k, 0.025 * k), metal)
+				var dot := _add_sphere(sight, 0.004 * k, Vector3(0.0, 0.028 * k, -0.02 * k),
 					_attachment_material(LASER_COLOR, 3.0))
 				dot.name = "RedDot"
 			AttachmentData.Look.LASER:
-				_laser_from = Vector3(0.0, -UNDER_DOWN * k, length * UNDER_BACK)
+				_laser_from = laser_at
 				_add_box(_attachment_holder, Vector3(0.022, 0.02, 0.07) * k, _laser_from, metal)
 				_build_laser(k)
 			AttachmentData.Look.GRIP:
-				var grip := _add_box(_attachment_holder, Vector3(0.02, 0.07, 0.025) * k,
-					Vector3(0.0, (-UNDER_DOWN - 0.04) * k, length * (UNDER_BACK + 0.15)), metal)
+				var grip := _add_box(_attachment_holder, Vector3(0.02, 0.07, 0.025) * k, grip_at, metal)
 				grip.rotation.x = 0.2
 	_disable_shadows(_attachment_holder)
 
