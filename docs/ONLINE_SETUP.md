@@ -22,7 +22,8 @@ Supabase нужен только для входа и «знакомства» �
 1. **Authentication → Sign In / Providers → Email**: Email включён, **Confirm email** — включено.
 2. **Authentication → Emails → Templates → Magic Link** — замени текст письма, чтобы в нём был код:
    - Subject: `Код входа Dead Zone: {{ .Token }}`
-   - Body: `<h2>Dead Zone</h2><p>Твой код: <b style="font-size:28px">{{ .Token }}</b></p><p>Код действует 1 час.</p>`
+   - Body: содержимое `docs/supabase_email_code.html` (крупный код, ru/en).
+   Редактор шаблонов открывается только после своего SMTP (раздел ниже) — сначала настрой Brevo.
    Так же поправь шаблон **Confirm signup** (первое письмо новому игроку приходит по нему).
 3. Длина кода — 6 цифр (Authentication → Providers → Email → Email OTP Length = 6).
 
