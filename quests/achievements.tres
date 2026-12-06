@@ -408,6 +408,28 @@ target = 10
 reward = 600
 icon_color = Color(0.4, 0.75, 1.0, 1)
 
+[sub_resource type="Resource" id="a40"]
+script = ExtResource("2_ach")
+id = "kill_streak_10"
+title = "БЕЗ ПЕРЕДЫШКИ"
+description = "Серия из 10 убийств подряд"
+event = &"best_streak"
+target = 10
+record = true
+reward = 400
+icon_color = Color(1, 0.45, 0.3, 1)
+
+[sub_resource type="Resource" id="a41"]
+script = ExtResource("2_ach")
+id = "kill_streak_25"
+title = "МЯСОРУБКА"
+description = "Серия из 25 убийств подряд"
+event = &"best_streak"
+target = 25
+record = true
+reward = 1000
+icon_color = Color(1, 0.3, 0.25, 1)
+
 [resource]
 script = ExtResource("1_list")
-achievements = Array[ExtResource("2_ach")]([SubResource("a0"), SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a8"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12"), SubResource("a13"), SubResource("a14"), SubResource("a15"), SubResource("a16"), SubResource("a17"), SubResource("a18"), SubResource("a19"), SubResource("a20"), SubResource("a21"), SubResource("a22"), SubResource("a23"), SubResource("a24"), SubResource("a25"), SubResource("a26"), SubResource("a27"), SubResource("a28"), SubResource("a29"), SubResource("a30"), SubResource("a31"), SubResource("a32"), SubResource("a33"), SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+achievements = Array[ExtResource("2_ach")]([SubResource("a0"), SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a8"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12"), SubResource("a13"), SubResource("a14"), SubResource("a15"), SubResource("a16"), SubResource("a17"), SubResource("a18"), SubResource("a19"), SubResource("a20"), SubResource("a21"), SubResource("a22"), SubResource("a23"), SubResource("a24"), SubResource("a25"), SubResource("a26"), SubResource("a27"), SubResource("a28"), SubResource("a29"), SubResource("a30"), SubResource("a31"), SubResource("a32"), SubResource("a33"), SubResource("a40"), SubResource("a41"), SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

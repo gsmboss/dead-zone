@@ -724,11 +724,36 @@ func _on_zombie_despawned(_zombie: Zombie) -> void:
 	_alive = maxi(_alive - 1, 0)
 
 
+## Серия убийств: убийства не дальше STREAK_WINDOW секунд друг от друга.
+## На порогах STREAK_STEPS — объявление «СЕРИЯ ×N», бонус очков (= монеты) и опыт
+const STREAK_WINDOW: float = 3.0
+const STREAK_STEPS: PackedInt32Array = [3, 5, 8, 12, 20, 30]
+const STREAK_SCORE_PER_KILL: int = 4
+var _streak: int = 0
+var _last_kill_time: float = -100.0
+var best_streak: int = 0
+
+
+func _count_streak() -> void:
+	_streak = _streak + 1 if elapsed - _last_kill_time <= STREAK_WINDOW else 1
+	_last_kill_time = elapsed
+	best_streak = maxi(best_streak, _streak)
+	if not mission.tutorial:
+		GameState.report_record(&"best_streak", _streak)
+	if _streak in STREAK_STEPS:
+		score += _streak * STREAK_SCORE_PER_KILL
+		GameState.report_event(&"kill_streak")
+		announcement.emit(UIKit.t("СЕРИЯ ×%d!") % _streak)
+		if Sfx.sounds != null and Sfx.sounds.ui_confirm != null:
+			Sfx.play_2d(Sfx.sounds.ui_confirm, -6.0, 1.0 + minf(_streak * 0.02, 0.4))
+
+
 func _on_zombie_died(zombie: Zombie) -> void:
 	_alive = maxi(_alive - 1, 0)
 	if state == State.WON or state == State.LOST:
 		return
 	kills += 1
+	_count_streak()
 	GameState.report_event(&"kill")
 	if zombie.killed_by_headshot:
 		GameState.report_event(&"headshot_kill")
@@ -850,6 +875,7 @@ func _finish(won: bool) -> void:
 		"waves": _waves_cleared,
 		"endless": mission.type == MissionData.Type.ENDLESS,
 		"food": food,
+		"best_streak": best_streak,
 	}
 	await create_tween().tween_interval(RESULT_DELAY).finished  # твин умирает вместе с узлом
 	if not is_inside_tree():

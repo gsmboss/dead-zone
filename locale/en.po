@@ -331,6 +331,9 @@ msgstr "RUNNERS FLANK FROM BEHIND — WATCH YOUR BACK"
 msgid "БЕЗ ОГРАНИЧЕНИЯ"
 msgstr "UNLIMITED"
 
+msgid "БЕЗ ПЕРЕДЫШКИ"
+msgstr "NO BREATHER"
+
 msgid "БЕЛЫЙ"
 msgstr "WHITE"
 
@@ -2077,6 +2080,9 @@ msgstr "The hottest spot of the yard in summer. Needs the FORT level"
 msgid "Лом, патроны и аптечки выпадают в 2 раза чаще"
 msgstr "Scrap, ammo and medkits drop 2 times more often"
 
+msgid "Лучшая серия: ×%d"
+msgstr "Best streak: ×%d"
+
 msgid "Лучшее, что осталось в городе: скорость спорткара и бронированный бампер."
 msgstr "Best ride left in the city: sports car speed and an armored bumper."
 
@@ -2259,6 +2265,9 @@ msgstr "WE BUILT A SHELTER OUT OF CONTAINERS AND SCRAP METAL."
 
 msgid "МЭТТ"
 msgstr "MATT"
+
+msgid "МЯСОРУБКА"
+msgstr "MEAT GRINDER"
 
 msgid "Магазин"
 msgstr "Magazine"
@@ -3490,6 +3499,9 @@ msgstr "SERVER DENIED ROOM ACCESS"
 msgid "СЕРЕБРО"
 msgstr "SILVER"
 
+msgid "СЕРИЯ ×%d!"
+msgstr "STREAK ×%d!"
+
 msgid "СЕРПАНТИН, СНЕГ И РОЗОВЫЙ АВТОБУС С ПАЛЬМАМИ. ЭДИК ПОЁТ, ЧТОБЫ НЕ БЫЛО СТРАШНО. СТРАШНО ВСЁ РАВНО."
 msgstr "SWITCHBACKS, SNOW AND A PINK BUS WITH PALM TREES. EDIK SINGS SO NOBODY IS SCARED. EVERYONE IS SCARED ANYWAY."
 
@@ -3771,6 +3783,12 @@ msgstr "A family is locked in a store. Clear the street — kill 30 zombies"
 
 msgid "Серия дней не ждёт: забери монеты и накорми лагерь."
 msgstr "Your streak won't wait: grab the coins and feed the camp."
+
+msgid "Серия из 10 убийств подряд"
+msgstr "Get a 10-kill streak"
+
+msgid "Серия из 25 убийств подряд"
+msgstr "Get a 25-kill streak"
 
 msgid "Скриншоты, новые зомби и закулисье студии"
 msgstr "Screenshots, new zombies and behind the scenes"

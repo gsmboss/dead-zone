@@ -32,6 +32,7 @@ const XP_PER_EVENT: Dictionary = {
 	&"deploy": 5,
 	&"camp_meal": 20,
 	&"weekly_done": 200,
+	&"kill_streak": 25,
 }
 
 

@@ -301,6 +301,8 @@ func _show_result(won: bool, stats: Dictionary) -> void:
 	var level: int = int(stats.get("level", 1))
 	lines.append(UIKit.t(str(stats.get("title", ""))) + ("" if level <= 1 else UIKit.t("  •  уровень %d") % level))
 	lines.append(UIKit.t("Убито зомби: %d") % int(stats.get("kills", 0)))
+	if int(stats.get("best_streak", 0)) >= 3:
+		lines.append(UIKit.t("Лучшая серия: ×%d") % int(stats.get("best_streak", 0)))
 	if bool(stats.get("endless", false)):
 		lines.append(UIKit.t("Волн пройдено: %d") % int(stats.get("waves", 0)))
 	lines.append(UIKit.t("Очки: %d") % int(stats.get("score", 0)))
