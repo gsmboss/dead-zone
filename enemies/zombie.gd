@@ -447,15 +447,27 @@ func _update_senses(delta: float) -> void:
 		_has_wander_target = false
 
 
+## Запрос луча видимости — один на зомби (без аллокаций на каждой проверке)
+var _sight_query: PhysicsRayQueryParameters3D
+var _sight_exclude: Array[RID] = []
+var _sight_car: DrivableCar
+
+
 func _has_line_of_sight() -> bool:
-	var from: Vector3 = global_position + Vector3(0.0, EYE_HEIGHT, 0.0)
-	var to: Vector3 = _player.global_position + Vector3(0.0, PLAYER_HEAD_HEIGHT, 0.0)
-	var query := PhysicsRayQueryParameters3D.create(from, to, PhysicsLayers.WORLD)
-	query.exclude = [get_rid()]
-	# Игрок в машине: кузов не загораживает его
-	if _target_car != null and is_instance_valid(_target_car):
-		query.exclude = [get_rid(), _target_car.get_rid()]
-	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	if _sight_query == null:
+		_sight_query = PhysicsRayQueryParameters3D.new()
+		_sight_query.collision_mask = PhysicsLayers.WORLD
+		_sight_exclude = [get_rid()]
+		_sight_query.exclude = _sight_exclude
+	_sight_query.from = global_position + Vector3(0.0, EYE_HEIGHT, 0.0)
+	_sight_query.to = _player.global_position + Vector3(0.0, PLAYER_HEAD_HEIGHT, 0.0)
+	# Игрок в машине: кузов не загораживает его (список исключений меняется только при смене машины)
+	var car: DrivableCar = _target_car if _target_car != null and is_instance_valid(_target_car) else null
+	if car != _sight_car:
+		_sight_car = car
+		_sight_exclude = [get_rid()] if car == null else [get_rid(), car.get_rid()]
+		_sight_query.exclude = _sight_exclude
+	return get_world_3d().direct_space_state.intersect_ray(_sight_query).is_empty()
 
 
 func _alert_others() -> void:

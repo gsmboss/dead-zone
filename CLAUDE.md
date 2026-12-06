@@ -547,3 +547,20 @@ GameState.xp / add_xp / get_level, сигналы xp_changed, level_changed (п�
 _send_presence раз в минуту (level, room_code; last_seen ставит триггер), friends_unavailable — сервер без
 docs/supabase_friends.sql. Ник только A–Z, 0–9, _ (Account.filter_nickname; старый ник с кириллицей → NEED_NICKNAME).
 Почта: Brevo SMTP в Supabase, шаблон docs/supabase_email_code.html ({{ .Token }}), вход — 6 цифр из письма.
+Графика «реализм» (Settings.realism, Realism.Level ВЫКЛ/ОБЫЧНАЯ/МАКСИМУМ; пресеты качества: низкое — выкл, среднее — обычная,
+высокое — максимум; вкладка ГРАФИКА «РЕАЛИСТИЧНАЯ ГРАФИКА»): effects/realism.gd (Realism — ребёнок автозагрузки Settings,
+получает node_added). Пост-обработка effects/shaders/post_process.gdshader (canvas_item, hint_screen_texture, CanvasLayer -50 —
+под интерфейсом): экспозиция, S-кривая, насыщенность, холодные тени/тёплые света, виньетка; на максимуме — резкость (больше при
+render_scale < 1), зерно, цветные края. Поверхности effects/shaders/surface_detail.gdshader: простые StandardMaterial3D без текстур
+у CSG и BoxMesh/PlaneMesh/CylinderMesh/PrismMesh (не QuadMesh, не у Player, не в SubViewport) → мировой трипланарный шум и грязь
+у земли (ground_y 0); один ShaderMaterial на исходный (meta realism_shader), CSG без материала — бетон; меняется при появлении ноды
+(со следующей миссии). Glow окружения — только на максимуме (исходное в meta realism_glow).
+Снимки для сравнения графики: tools/validate/look_shot.tscn (xvfb-run … --rendering-driver opengl3 … -- <сцена> <реализм> <png> [поворот]).
+Стрельба: WeaponManager — подброс/крен модели (_kick_rot, KICK_*; в осях камеры поверх поворота модели), толчок FOV (_fov_kick),
+лёгкая тряска (Player.shake), отставание от поворота камеры (_look_sway); Impacts: spawn_tracer (летящий отрезок, у дробовика 2 на
+выстрел), spawn_shell (гильзы в масштабе вью-модели), spawn_hole (следы пуль на StaticBody/CSG, пул 40 в текущей сцене).
+PlayerBody.get_muzzle_position — трассеры от 3-го лица.
+Интерфейс: ui/xp_bar.gd (XpBar — полоска опыта в итогах миссии, play(from, to)), ui/scene_fader.gd (SceneFader.change_to_file /
+reload — затемнение при смене сцены; GameState.start_mission, MissionHUD, GameMenus).
+Серии убийств: MissionManager (STREAK_WINDOW 3 с, пороги STREAK_STEPS — «СЕРИЯ ×N», очки, событие kill_streak = 25 XP,
+рекорд best_streak → достижения kill_streak_10/25), «Лучшая серия» в итогах.

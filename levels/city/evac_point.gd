@@ -12,7 +12,16 @@ func _ready() -> void:
 	_build_marker()
 
 
-func _physics_process(_delta: float) -> void:
+## Проверка спасённых — 5 раз в секунду, а не каждый физический кадр
+const CHECK_INTERVAL: float = 0.2
+var _check_left: float = 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_check_left -= delta
+	if _check_left > 0.0:
+		return
+	_check_left = CHECK_INTERVAL
 	for node: Node in get_tree().get_nodes_in_group(Survivor.GROUP):
 		var survivor := node as Survivor
 		if survivor == null or survivor.state != Survivor.State.FOLLOWING:
